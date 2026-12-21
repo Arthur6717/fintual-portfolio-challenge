@@ -48,6 +48,7 @@ Declaring `@ComponentScan` directly on the starter replaces the one meta-present
 
 - (Business Assumptions) Shares are always considered as whole units, never as fractions.
 - **Use `BigDecimal` for money and percentages**, never `double`. Decimals are limited to two places after the decimal point.
+- Decimal amounts are never rounded; they are always exact.
 - **Lightweight DDD at code level:** To keep things simple, I do not want you to include DDD in its entirety (i.e., Aggregate Roots, Value Objects, and Domain Events). However, it should include Domain Entities and Bounded Contexts (as well as other elements, if necessary).
 - **The rebalance recommendation is a query (GET):** computing which orders to place must never mutate the portfolio. Applying them is a separate command (`GET` preview vs `POST` apply).
 - **Prices come through an output port** (price provider interface) so in-memory prices (simulated) can later be swapped for an external market-data API.
