@@ -6,6 +6,8 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 Solution to a coding challenge: A **portfolio management module** for a personal investments app. A `Portfolio` holds a collection of stocks (each with a "current price" functionality/method that receives the last available price) plus a target allocation (e.g. 40% META, 60% AAPL), and exposes a **rebalance** method that says which stocks to sell and which to buy to match the allocation. No UI: the module is exposed as a REST API, following and assuming an on-demand model per user, though it is designed to be extensible in a future for bulk/batch execution across N users simultaneously (the design is built around the core business logic to make this possible). The challenge requires documenting the reasoning (Javadoc/comments) and sharing LLM conversations. The initial design notes and the complete conversation logs live in `docs/llm-conversations/conversation.md` in .md format (it must be kept up to date at all times).
 
+For this case, the reference will be limited to the tickers included in the NASDAQ 100, as well as a debt fund for accounts with a positive balance not invested in stocks (simulated fund: 'GOVT').
+
 ## Main Commands and Stack
 
 Java 25, Spring Boot 4.2 (Web MVC -› Rest API exposition), Maven, JUnit (+ArchUnit), Mockito & Cucumber (e2e testing), Gherkins, DDD (Lightweight), Hexagonal Architecture, Docker, Persistence in Memory.
