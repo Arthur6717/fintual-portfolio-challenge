@@ -119,6 +119,26 @@ class ArchitectureTest {
             .because("controllers are split by HTTP method and named <Resource><Method>Controller (api.md)")
             .allowEmptyShould(true);
 
+    // --- ubiquitous language (NFR-004) ---
+
+    @ArchTest
+    static final ArchRule sharesAreAlwaysNamedStocks = noClasses()
+            .should().haveSimpleNameContaining("Share")
+            .orShould().haveSimpleNameContaining("Position")
+            .because("shares are always named Stocks, and an investor's position is a Holding (NFR-004)");
+
+    @ArchTest
+    static final ArchRule portfolioPositionsAreHoldings = noClasses()
+            .that().resideInAPackage(BASE_PACKAGE + ".portfoliomanagement..")
+            .should().haveSimpleName("Stock")
+            .because("a portfolio holds Holdings by ticker; Stock is Market Data's instrument (NFR-004)");
+
+    @ArchTest
+    static final ArchRule marketInstrumentsAreStocks = noClasses()
+            .that().resideInAPackage(BASE_PACKAGE + ".marketdata..")
+            .should().haveSimpleNameContaining("Holding")
+            .because("Market Data knows stocks, never investors' holdings (FR-008, NFR-004)");
+
     // --- parallel execution ---
 
     @ArchTest
