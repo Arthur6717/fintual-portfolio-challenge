@@ -5,7 +5,7 @@
 ### FR-001: Investors
 - The system must provide an **Investors** domain (investors are the users of the app).
 - Investors can only be **created**. Deleting or deactivating investors is out of scope.
-- An investor is created with a name and an initial balance (≥ 0), through the API or by the startup data seeding (NFR-008). Creating an investor also creates its account (FR-002), holding that balance, and the account's portfolio (FR-003). The response returns the three ids.
+- An investor is created with a name and an initial balance (≥ 0, with at most 2 decimals as in FR-012), through the API or by the startup data seeding (NFR-008). Creating an investor also creates its account (FR-002), holding that balance, and the account's portfolio (FR-003). The response returns the three ids.
 
 ### FR-002: Accounts
 - The system must provide an **Accounts** domain.
@@ -28,6 +28,7 @@
 - Two buy order types must be supported:
   - **FILL_OR_KILL (FOK):** If the number of shares of a ticker available in the market is less than the desired purchase quantity, the transaction is canceled.
   - **IMMEDIATE_OR_CANCEL (IOC):** If the number of shares of a ticker available in the market is less than the desired purchase quantity, the transaction is executed only for the maximum number of shares available.
+    Funds are checked against this fillable quantity (the requested quantity limited by the units available); if the balance cannot cover it, the whole order is rejected, never reduced to what the balance can pay.
 - An account has a single balance: all money not invested in stocks, held in a debt fund named **`GOVT`**.
 - The `GOVT` balance is **always available** for buying stocks. A buy decreases it by the amount spent; a sell increases it by the proceeds (quantity × current price, truncated as in FR-005).
 - `GOVT` earning a return (interest or price changes) is out of scope.
@@ -58,6 +59,7 @@
   - About 80% of variations fall within ±20%, and 20% outside that range (10% down, 10% up)
   - A band is chosen by its probability, then a value is picked uniformly within it
   - Band limits match the price-drop levels of the rebalance (FR-007): a variation of exactly -20% is Severe, not Extreme. The 90% maximum guarantees the price never reaches zero or goes negative.
+- Every catalog ticker always has a price history generated at startup (NFR-002), so its current price can always be derived from its last close. If a ticker somehow has no history, the current price request fails and is rejected (422, `PriceUnavailableException`).
 
 ### FR-007: Rebalance use case
 - This use case belongs to the **Portfolio** domain: it works on the portfolio's holdings and target allocation, and obtains prices only through the Current Price (FR-006) and Last Close Price (FR-009) use cases.
@@ -68,6 +70,8 @@
 - The target allocation weights must add up to **100%**; an allocation that does not is rejected when it is defined (FR-011), not during the rebalance.
 
 #### Calculation
+Current prices change on every request (FR-006), so a rebalance obtains each ticker's current price once and uses that same price in every step below (invested value, differences, share quantities and drop).
+
 1. **Invested value** = ∑ (quantity × current price) of every stock held, excluding `GOVT`.
 2. For every ticker that is held **or** present in the allocation:
    - **Target value** = invested value × target weight. A ticker held but absent from the allocation has a weight of 0, so it is sold entirely.
@@ -86,7 +90,7 @@
    | > 13% and ≤ 20% | Severe | Becomes **HOLD** |
    | > 20% | Extreme | Becomes **REVIEW** (manual review, no automatic suggestion) |
 
-6. The report lists each ticker with a suggestion (ticker, action `BUY`/`SELL`/`HOLD`/`REVIEW`, quantity, amount, drop % and level), **sells first**, together with the invested value used for the calculation. `HOLD` and `REVIEW` have a quantity of 0.
+6. The report lists each ticker with a suggestion (ticker, action `BUY`/`SELL`/`HOLD`/`REVIEW`, quantity, amount, drop % and level), **sells first**, together with the invested value used for the calculation. The amount is the quantity × current price, truncated as in FR-005. `HOLD` and `REVIEW` have a quantity of 0 and an amount of 0.00.
 
 - The band and the level thresholds above are defaults; their values come from configuration (NFR-009).
 
@@ -97,7 +101,7 @@
 - Empty portfolio (invested value of 0): empty report, since `GOVT` is never counted.
 - BUY difference smaller than the price of one share: no suggestion for that ticker.
 - Drop of exactly 7.00%, 13.00% or 20.00%: falls in the lower level (thresholds are "greater than").
-- Ticker without closing price history: treated as Normal.
+- Ticker without closing price history: cannot happen, since every catalog ticker has a generated history (FR-006, NFR-002).
 - Ticker absent from the allocation with a Severe or Extreme drop: HOLD or REVIEW instead of selling the whole position.
 - A HOLD or REVIEW suggestion does not change the suggestions of the other tickers.
 - Current weight exactly 5 points away from the target: within the band, no suggestion.
@@ -127,7 +131,7 @@
 - Rebalancing a portfolio that has no allocation yet is rejected.
 
 ### FR-012: Deposits
-- An investor can deposit money into their account. The amount must be greater than 0 and have at most 2 decimals. An amount with more decimals is rejected, never truncated: FR-005 truncation applies to amounts the system calculates, not to money it receives.
+- An investor can deposit money into their account. The amount must be greater than 0 and have at most 2 decimals. An amount with more decimals is rejected, never truncated: FR-005 truncation applies to amounts the system calculates, not to money it receives. Trailing zeros do not count as decimals (`stripTrailingZeros().scale() ≤ 2`): 10.500 is accepted and stored as 10.50, while 10.555 is rejected. The same rule applies to an investor's initial balance (FR-001).
 - A deposit increases the `GOVT` balance, which is available for buys right away.
 - Each deposit is kept as a record (id, account id, amount, timestamp). A deposit to an unknown account is rejected.
 - There are no withdrawals: the balance only decreases through buys (FR-002).
@@ -144,6 +148,8 @@
 - The chosen data structures must be efficient, with lookups **preferably O(1)**.
 - The history is stored in a JSON file, treated as an **external service**: each read simulates a latency of **100 to 1000 ms**, and reads go through the LRU cache of NFR-010.
 - The file's closing prices are dynamic: they are generated randomly every time the application starts, each daily close varying from the previous one by a random **-7% to +7%**, up or down. The history does not change while the application runs.
+- Each ticker's first close is drawn, with the random seed (NFR-009), from a configurable **starting-price range** (default 50.00 to 500.00); the daily variations are applied from it.
+- Every generated close is truncated as in FR-005 and is at least a configurable **minimum close** (default **1.00**): a close that would truncate below it stays at the minimum.
 
 ### NFR-003: Parallel price retrieval
 - The current price lookup simulates an external API call that takes between **100 and 1000 ms** per request (we can use `Thread.sleep(t)` or similar functionalities to simulate that time).
@@ -174,7 +180,7 @@
 - Each seeded allocation uses the investor's held tickers plus one ticker it does not hold, with equal weights where the last one takes the remainder (e.g. 33.33, 33.33, 33.34). Tickers, quantities and balances are all chosen with the same random seed (NFR-009).
 
 ### NFR-009: Configuration
-- Every fixed value that modifies business rules or simulations must be defined in `src/main/resources/application.yaml`, never hardcoded: the tolerance band and price-drop levels (FR-007), the current price variation bands (FR-006), the units available per stock (FR-010), the daily variation range of the price history (NFR-002), the simulated latencies (NFR-002, NFR-003), the cache capacity (NFR-010), the random seed and the startup data (NFR-008).
+- Every fixed value that modifies business rules or simulations must be defined in `src/main/resources/application.yaml`, never hardcoded: the tolerance band and price-drop levels (FR-007), the current price variation bands (FR-006), the units available per stock (FR-010), the daily variation range, the starting-price range and the minimum close of the price history (NFR-002), the simulated latencies (NFR-002, NFR-003), the cache capacity (NFR-010), the random seed and the startup data (NFR-008).
 - Defaults:
 
   ```yaml
@@ -198,6 +204,8 @@
     price-history:
       latency-ms: { min: 100, max: 1000 }
       daily-variation-percent: { min: -7.00, max: 7.00 }  # % between consecutive closes, up or down
+      starting-price: { min: 50.00, max: 500.00 }        # first close of each ticker, drawn with the random seed
+      min-close: 1.00                                    # no generated close is below this
       cache:
         capacity: 50                # tickers (about half of the NASDAQ-100)
   simulation:
@@ -209,7 +217,7 @@
     units-per-holding: { min: 1, max: 5 }
   ```
 
-- Invalid values (e.g. levels not in ascending order, negative capacity, variation band probabilities not adding up to 100, a band above 90%, or seeding that could need more units of a stock than are available) must fail at startup.
+- Invalid values (e.g. levels not in ascending order, negative capacity, variation band probabilities not adding up to 100, a band above 90%, a minimum close of 0 or less, a starting-price range with min > max or min below the minimum close, or seeding that could need more units of a stock than are available) must fail at startup.
 
 ### NFR-010: Price history cache
 - Reads from the price history (NFR-002) must go through an in-memory **LRU cache** built only with the JDK (no external libraries): a `LinkedHashMap` with **access order** enabled (`accessOrder = true`) that overrides **`removeEldestEntry`** to evict the least recently used entry once the capacity is exceeded.
