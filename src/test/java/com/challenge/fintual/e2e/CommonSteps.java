@@ -28,4 +28,11 @@ public class CommonSteps {
                 .as("status of the last response, body: %s", response.body())
                 .isEqualTo(status);
     }
+
+    @Then("the OpenAPI document lists the path {string}")
+    public void theOpenApiDocumentListsThePath(String path) {
+        assertThat(apiClient.lastResponse().json().path("paths").has(path))
+                .as("OpenAPI paths: %s", apiClient.lastResponse().json().path("paths").propertyNames())
+                .isTrue();
+    }
 }
