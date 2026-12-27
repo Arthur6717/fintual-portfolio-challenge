@@ -421,23 +421,23 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 **Purpose**: documentation (NFR-005), observability check (NFR-007), traceability (Principle I) and the final gate (NFR-006).
 
-- [ ] T110 [P] Create C4 diagrams in Mermaid and an additional version in .drawio within `docs/diagrams/` (refer to R15):
+- [X] T110 [P] Create C4 diagrams in Mermaid and an additional version in .drawio within `docs/diagrams/` (refer to R15):
   - `c4-1-context.md`;
   - `c4-2-container.md`;
   - `c4-3-components-marketdata.md`, `c4-3-components-accounts.md`, `c4-3-components-investors.md` and `c4-3-components-portfoliomanagement.md`;
   - `dynamic-buy-order.md` (lock order and the price fetched before the lock);
   - `dynamic-rebalance.md` (parallel price calls, read-only).
-- [ ] T111 [P] Update `README.md`:
+- [X] T111 [P] Update `README.md`:
   - how to run (Docker and Maven), the endpoints and Swagger UI;
   - configuration (link to `INITIAL_REQUIREMENTS.md` NFR-009);
   - the two deliberate deviations from the challenge wording (holdings by ticker; rebalance as a domain service), with their reasons (`.claude/CLAUDE.md`; constitution Principle I);
   - links to `docs/diagrams/` and `docs/llm-conversations/`.
-- [ ] T112 [P] Write `src/test/java/com/challenge/fintual/shared/LoggingTest.java` with a Logback `ListAppender`: each order, deposit and rejection logs one INFO entry with its ids and its ticker and quantity or amount, and no entry contains a full request body (SC-010; NFR-007).
-- [ ] T113 [P] Check OpenAPI completeness: run the app, compare `/v3/api-docs` with `specs/001-portfolio-service-baseline/contracts/openapi.yaml`, and fix any missing `@Operation`, `@ApiResponse` or `@Schema` in `src/main/java/com/challenge/fintual/entrypoints/api/**`.
-- [ ] T114 Check Javadoc traceability: every class in `src/main/java/com/challenge/fintual/**/application/usecases/` and `**/domain/` cites its FR/NFR IDs (constitution Principle I). Add any that are missing. Also write `docs/traceability.md`, a table mapping each FR, NFR and SC to the test classes and features that verify it (SC-009).
-- [ ] T115 Make sure `src/test/java/com/challenge/fintual/FintualApplicationStarterIT.java` still loads the full context with the default `application.yaml` (seeding included).
-- [ ] T116 Run `./mvnw verify`. All unit, ArchUnit and e2e tests must pass and merged JaCoCo line coverage must be ≥ 80%. Add tests for any gap rather than lowering the threshold.
-- [ ] T117 Run the manual checks in `specs/001-portfolio-service-baseline/quickstart.md` (sections 2–4) against a running instance, and fix any mismatch.
+- [X] T112 [P] Write `src/test/java/com/challenge/fintual/shared/LoggingTest.java` with a Logback `ListAppender`: each order, deposit and rejection logs one INFO entry with its ids and its ticker and quantity or amount, and no entry contains a full request body (SC-010; NFR-007).
+- [X] T113 [P] Check OpenAPI completeness: run the app, compare `/v3/api-docs` with `specs/001-portfolio-service-baseline/contracts/openapi.yaml`, and fix any missing `@Operation`, `@ApiResponse` or `@Schema` in `src/main/java/com/challenge/fintual/entrypoints/api/**`.
+- [X] T114 Check Javadoc traceability: every class in `src/main/java/com/challenge/fintual/**/application/usecases/` and `**/domain/` cites its FR/NFR IDs (constitution Principle I). Add any that are missing. Also write `docs/traceability.md`, a table mapping each FR, NFR and SC to the test classes and features that verify it (SC-009).
+- [X] T115 Make sure `src/test/java/com/challenge/fintual/FintualApplicationStarterIT.java` still loads the full context with the default `application.yaml` (seeding included).
+- [X] T116 Run `./mvnw verify`. All unit, ArchUnit and e2e tests must pass and merged JaCoCo line coverage must be ≥ 80%. Add tests for any gap rather than lowering the threshold.
+- [X] T117 Run the manual checks in `specs/001-portfolio-service-baseline/quickstart.md` (sections 2–4) against a running instance, and fix any mismatch.
 
 ---
 

@@ -58,6 +58,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PortfolioResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }   # malformed portfolio id
         '404': { $ref: '#/components/responses/NotFound' }
 
   /api/v1/portfolios/{portfolioId}/orders:
@@ -117,6 +118,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RebalanceResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }   # malformed portfolio id
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Unprocessable' }
 
@@ -135,7 +137,7 @@ components:
 
   responses:
     BadRequest:
-      description: Invalid input (missing field, bad enum, non-whole quantity, amount ≤ 0 or > 2 decimals, malformed JSON)
+      description: Invalid input (missing field, bad enum, non-whole quantity, amount ≤ 0 or > 2 decimals, malformed JSON, malformed path id)
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/ProblemDetail' }
