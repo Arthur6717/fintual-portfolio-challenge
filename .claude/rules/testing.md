@@ -52,4 +52,4 @@ paths:
 
 ## Coverage
 
-- JaCoCo merges unit and e2e coverage, and `./mvnw verify` fails below 80% line coverage. `FintualApplicationStarter`, the `@ConfigurationProperties` records and the DTOs are excluded.
+- JaCoCo merges unit and e2e coverage, and `./mvnw verify` fails below 80% line coverage. Only `FintualApplicationStarter` and the `@ConfigurationProperties` records (named `*Properties`, in `infrastructure/config`) are excluded. DTOs are measured, since they hold conversion logic.
