@@ -1,10 +1,12 @@
 package com.challenge.fintual.portfoliomanagement.domain;
 
+import com.challenge.fintual.portfoliomanagement.domain.exceptions.AllocationNotDefinedException;
 import com.challenge.fintual.portfoliomanagement.domain.exceptions.InsufficientHoldingsException;
 import com.challenge.fintual.portfoliomanagement.domain.exceptions.InvalidOrderException;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -15,8 +17,8 @@ import java.util.UUID;
  * owned by Accounts, never a holding.
  *
  * <p>Holdings are kept by ticker, sorted, with no entry at quantity 0. Buys add shares ({@link #addStocks}) and
- * sells remove them ({@link #removeStocks}), never more than held (FR-003); the target allocation (US4) is added
- * to this entity by a later story. The rebalance is deliberately not
+ * sells remove them ({@link #removeStocks}), never more than held (FR-003). The target allocation is set or
+ * replaced as a whole ({@link #replaceAllocation}; FR-011) and never changes the holdings. The rebalance is deliberately not
  * a method of this entity but a domain service (domain.md, "Why the rebalance is a domain service").
  *
  * <p>Not thread-safe by design (the domain has no locks): it is changed only under the investor's account lock
@@ -27,22 +29,26 @@ public final class Portfolio {
     private final UUID id;
     private final UUID accountId;
     private final SortedMap<String, Holding> holdings;
+    private TargetAllocation targetAllocation;
 
-    private Portfolio(UUID id, UUID accountId, SortedMap<String, Holding> holdings) {
+    private Portfolio(UUID id, UUID accountId, SortedMap<String, Holding> holdings,
+                      TargetAllocation targetAllocation) {
         this.id = id;
         this.accountId = accountId;
         this.holdings = holdings;
+        this.targetAllocation = targetAllocation;
     }
 
     /** A new, empty portfolio for an account (FR-001, FR-003). */
     public static Portfolio create(UUID accountId) {
-        return new Portfolio(UUID.randomUUID(), Objects.requireNonNull(accountId, "accountId"), new TreeMap<>());
+        return new Portfolio(UUID.randomUUID(), Objects.requireNonNull(accountId, "accountId"), new TreeMap<>(),
+                null);
     }
 
     /** A deep copy with the same ids, for the repository's copy-on-load/save (research R7). */
     public Portfolio copy() {
-        // Holdings are immutable, so copying the map is a deep copy.
-        return new Portfolio(id, accountId, new TreeMap<>(holdings));
+        // Holdings and the allocation are immutable, so copying the map is a deep copy.
+        return new Portfolio(id, accountId, new TreeMap<>(holdings), targetAllocation);
     }
 
     /**
@@ -92,6 +98,28 @@ public final class Portfolio {
     public long quantityOf(String ticker) {
         Holding holding = holdings.get(ticker);
         return holding == null ? 0 : holding.quantity();
+    }
+
+    /** Sets the target allocation, replacing any previous one as a whole; holdings do not change (FR-011). */
+    public void replaceAllocation(TargetAllocation allocation) {
+        this.targetAllocation = Objects.requireNonNull(allocation, "allocation");
+    }
+
+    /**
+     * The target allocation, required by the rebalance (FR-011).
+     *
+     * @throws AllocationNotDefinedException if none was set
+     */
+    public TargetAllocation requireAllocation() {
+        if (targetAllocation == null) {
+            throw new AllocationNotDefinedException(id);
+        }
+        return targetAllocation;
+    }
+
+    /** The target allocation, or empty when none was set yet. */
+    public Optional<TargetAllocation> targetAllocation() {
+        return Optional.ofNullable(targetAllocation);
     }
 
     public UUID id() {
