@@ -1782,3 +1782,80 @@ Is there any phase that needs to be implemented before executing the "specify co
 ### Local commands (after the last prompt)
 
 - `/effort`: Cancelled
+
+---
+
+<!-- session: 7213c1a6-e4c2-4d98-b181-df9abbcd5f97 turn: 3 -->
+## 2026-12-27 · Commit the Phase 8 changes
+
+### Local commands
+
+- `/effort`: Cancelled
+
+### Prompt
+
+````text
+/commit-changes
+````
+
+### Reply (summary)
+
+- Made 9 commits on `develop` (6337983 … 56b3a04); the working tree is clean afterwards and nothing was pushed.
+- Before committing, fixed `DocumentationTest`: the diagrams had been moved to `docs/diagrams/mermaid/` and `docs/diagrams/drawio/`, but the test still looked in the old flat folder and would have failed. It passes again, and the fix went into `6a42b0a`.
+- The README and the links between the diagrams had already been updated by the user.
+- Only `DocumentationTest` was rerun after that fix, not the full `./mvnw verify`.
+
+---
+
+<!-- session: 98cf8259-3689-462c-8c7c-81c6b798ef1f turn: 1 -->
+## 2026-12-27 · Converge the code with the spec, plan and tasks
+
+### Local commands
+
+- `/clear`: (no output)
+
+### Prompt
+
+````text
+/speckit-converge
+````
+
+### Reply (summary)
+
+- Claude compared the code with the spec, plan, tasks and constitution (all FR/NFR/SC, the 50 acceptance scenarios, research R1–R15, the contracts and all 117 tasks, checked against the code rather than their checkboxes) and ran `./mvnw verify`: 601 tests, 0 failures, 97.9% line coverage.
+- No constitution violations and no missing, contradicting or unrequested work were found.
+- Two partial MEDIUM gaps, both on SC-010 / NFR-007 logging: `GetRebalanceUseCase` and `GetPortfolioUseCase` do not log their rejections (404/422), and `ApiExceptionHandler` does not log the 400s Spring detects before a controller runs (unreadable JSON, missing body, malformed path id, unsupported API version).
+- It appended `## Phase 9: Convergence` to `tasks.md` with T118 and T119, one per gap, and recommended running `/speckit-implement`.
+- It noted, without adding a task, a harmless Cucumber warning about how `CucumberIT` selects its feature files.
+
+**Files edited**
+
+- `specs/001-portfolio-service-baseline/tasks.md`: new Phase 9: Convergence with tasks T118 and T119.
+
+---
+
+<!-- session: 98cf8259-3689-462c-8c7c-81c6b798ef1f turn: 2 -->
+## 2026-12-27 · Implement T118 and T119
+
+### Prompt
+
+````text
+/speckit-implement to do T118 and T119; a second converge run should then find nothing left. Separately, Cucumber warns that CucumberIT should select its feature files by package instead of by classpath resource. It is harmless, and I added no task for it.
+````
+
+### Reply (summary)
+
+- Claude implemented T118 and T119 test-first (the new tests failed before the change) and marked both `[X]`; all 119 tasks are complete.
+- T118: `GetRebalanceUseCase` logs `Rebalance rejected` (unknown portfolio, no allocation, price unavailable) and `GetPortfolioUseCase` logs `Portfolio view rejected` (unknown portfolio), with catch-log-rethrow as in `SetAllocationUseCase`; 4 new tests in `LoggingTest`.
+- T119: `ApiExceptionHandler` overrides `handleExceptionInternal` and logs each framework-detected 4xx once at INFO with method, path, status, the generic `ProblemDetail` detail and the exception type, never the body; framework 5xx are logged at ERROR; its Javadoc was updated; 4 new MockMvc tests in `ApiExceptionHandlerTest`.
+- `./mvnw verify` passed: 609 tests, 0 failures, 97.9% line coverage. A new `/speckit-converge` run should report the feature as converged.
+- The Cucumber warning was left untouched, since it has no task; `conversation.md` was already modified before the session.
+
+**Files edited**
+
+- `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/GetRebalanceUseCase.java`: INFO log for each rejection.
+- `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/GetPortfolioUseCase.java`: INFO log when the portfolio is unknown.
+- `src/main/java/com/challenge/fintual/entrypoints/api/ApiExceptionHandler.java`: logging of framework-detected errors in `handleExceptionInternal`, updated Javadoc.
+- `src/test/java/com/challenge/fintual/shared/LoggingTest.java`: 4 tests for the rejections of the read use cases.
+- `src/test/java/com/challenge/fintual/entrypoints/api/ApiExceptionHandlerTest.java`: 4 tests for the logging of framework-detected 400s.
+- `specs/001-portfolio-service-baseline/tasks.md`: T118 and T119 marked `[X]`.
