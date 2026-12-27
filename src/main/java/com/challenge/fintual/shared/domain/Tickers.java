@@ -2,6 +2,9 @@ package com.challenge.fintual.shared.domain;
 
 /**
  * Ticker names with a special meaning across contexts.
+ *
+ * <p>{@code GOVT} is the debt fund that holds an account's whole uninvested balance (FR-004). It is never a
+ * catalog stock, never part of a target allocation and never counted by the rebalance (FR-007, FR-011).
  */
 public final class Tickers {
 
