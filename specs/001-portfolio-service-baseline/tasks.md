@@ -322,7 +322,7 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 ### Tests for User Story 4 ⚠️ (write first, must fail)
 
-- [ ] T088 [P] [US4] `src/test/java/com/challenge/fintual/portfoliomanagement/domain/TargetAllocationTest.java`. Cover:
+- [X] T088 [P] [US4] `src/test/java/com/challenge/fintual/portfoliomanagement/domain/TargetAllocationTest.java`. Cover:
   - 40/60 accepted;
   - sums of 99.99 and 100.01 rejected;
   - a weight of 0 or a negative weight rejected;
@@ -330,7 +330,7 @@ description: "Task list for the Portfolio Management Service Baseline"
   - `GOVT` rejected;
   - a duplicate ticker rejected;
   - an empty list rejected.
-- [ ] T089 [P] [US4] `src/test/java/com/challenge/fintual/portfoliomanagement/domain/RebalanceCalculatorTest.java`. Cover every FR-007 edge case and spec US4 scenarios 4–11:
+- [X] T089 [P] [US4] `src/test/java/com/challenge/fintual/portfoliomanagement/domain/RebalanceCalculatorTest.java`. Cover every FR-007 edge case and spec US4 scenarios 4–11:
   - the 10 AAPL / 0 META example → SELL 5 (500.00), BUY 10 (500.00);
   - 55/45 against 50/50 → empty (exactly 5 points);
   - a ticker held but not in the allocation is sold entirely;
@@ -344,33 +344,33 @@ description: "Task list for the Portfolio Management Service Baseline"
   - an empty portfolio → empty report with an invested value of 0.00;
   - a BUY difference below one share → omitted;
   - the order is SELL, BUY, HOLD, REVIEW, then ticker (research R8).
-- [ ] T090 [P] [US4] Use-case tests in `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/`:
+- [X] T090 [P] [US4] Use-case tests in `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/`:
   - `SetAllocationUseCaseTest`: an unknown ticker → `UnknownStockException`; the allocation is replaced as a whole; holdings and balance are untouched; it runs under the account lock.
   - `GetRebalanceUseCaseTest`: no allocation → `AllocationNotDefinedException`; current prices and last closes are each requested exactly once, for held ∪ allocation; the report is read-only (no save, no reserve, no balance call).
-- [ ] T091 [P] [US4] `src/test/java/com/challenge/fintual/portfoliomanagement/infrastructure/config/PortfolioPropertiesTest.java` (`ApplicationContextRunner`): levels not ascending, a negative band, or more than 2 decimals fail at startup (contracts/configuration.md, `portfolio.rebalance`).
-- [ ] T092 [P] [US4] Controller slices:
+- [X] T091 [P] [US4] `src/test/java/com/challenge/fintual/portfoliomanagement/infrastructure/config/PortfolioPropertiesTest.java` (`ApplicationContextRunner`): levels not ascending, a negative band, or more than 2 decimals fail at startup (contracts/configuration.md, `portfolio.rebalance`).
+- [X] T092 [P] [US4] Controller slices:
   - `src/test/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/AllocationPutControllerTest.java`: 200; 400 for an empty or malformed body; 404; 422.
   - `src/test/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/RebalanceGetControllerTest.java`: 200 with the report shape; 404; 422 without an allocation.
-- [ ] T093 [P] [US4] `src/test/resources/features/portfoliomanagement/allocation.feature`, `src/test/resources/features/portfoliomanagement/rebalance.feature` and `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/RebalanceSteps.java`. With fixed variations, cover spec US4 scenarios 1–5, 7 and 12, including the check that the portfolio view is identical before and after the rebalance.
-- [ ] T094 [P] [US4] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/RebalancePerformanceTest.java`: with the real Market Data adapters and default latencies, a 6-ticker rebalance takes ≤ 2.5 s cold and ≤ 1.5 s warm (SC-002). Wire the Market Data adapters by hand in plain JUnit (no Spring context, `testing.md`). The SC-002 limits already leave margin over the expected ~1.0 s cold / ~0.1 s warm, so do not tighten them.
+- [X] T093 [P] [US4] `src/test/resources/features/portfoliomanagement/allocation.feature`, `src/test/resources/features/portfoliomanagement/rebalance.feature` and `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/RebalanceSteps.java`. With fixed variations, cover spec US4 scenarios 1–5, 7 and 12, including the check that the portfolio view is identical before and after the rebalance.
+- [X] T094 [P] [US4] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/RebalancePerformanceTest.java`: with the real Market Data adapters and default latencies, a 6-ticker rebalance takes ≤ 2.5 s cold and ≤ 1.5 s warm (SC-002). Wire the Market Data adapters by hand in plain JUnit (no Spring context, `testing.md`). The SC-002 limits already leave margin over the expected ~1.0 s cold / ~0.1 s warm, so do not tighten them.
 
 ### Implementation for User Story 4
 
-- [ ] T095 [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/TargetAllocation.java` (data-model.md › `TargetAllocation.id`, `TargetAllocation.weights`) and `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/InvalidAllocationException.java` and `AllocationNotDefinedException.java`. Extend `Portfolio.java` with `replaceAllocation` and `requireAllocation` (data-model.md › `Portfolio.targetAllocation`).
-- [ ] T096 [P] [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/RebalanceReport.java` and `RebalanceSuggestion.java` (data-model.md › `RebalanceReport.portfolioId`, `RebalanceReport.investedValue`, `RebalanceReport.suggestions`, `RebalanceSuggestion.ticker`, `RebalanceSuggestion.action`, `RebalanceSuggestion.quantity`, `RebalanceSuggestion.amount`, `RebalanceSuggestion.dropPercent`, `RebalanceSuggestion.level`).
-- [ ] T097 [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/RebalanceCalculator.java`: a pure domain service implementing research R8 (FR-007). It requires a last close for every ticker (FR-006 precondition). Its Javadoc explains why the rebalance is a domain service and not a `Portfolio` method (`domain.md`). Depends on T095 and T096.
-- [ ] T098 [US4] Ports:
+- [X] T095 [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/TargetAllocation.java` (data-model.md › `TargetAllocation.id`, `TargetAllocation.weights`) and `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/InvalidAllocationException.java` and `AllocationNotDefinedException.java`. Extend `Portfolio.java` with `replaceAllocation` and `requireAllocation` (data-model.md › `Portfolio.targetAllocation`).
+- [X] T096 [P] [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/RebalanceReport.java` and `RebalanceSuggestion.java` (data-model.md › `RebalanceReport.portfolioId`, `RebalanceReport.investedValue`, `RebalanceReport.suggestions`, `RebalanceSuggestion.ticker`, `RebalanceSuggestion.action`, `RebalanceSuggestion.quantity`, `RebalanceSuggestion.amount`, `RebalanceSuggestion.dropPercent`, `RebalanceSuggestion.level`).
+- [X] T097 [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/RebalanceCalculator.java`: a pure domain service implementing research R8 (FR-007). It requires a last close for every ticker (FR-006 precondition). Its Javadoc explains why the rebalance is a domain service and not a `Portfolio` method (`domain.md`). Depends on T095 and T096.
+- [X] T098 [US4] Ports:
   - `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/in/`: `SetAllocationPort` and `GetRebalancePort`, with `SetAllocationCommand`, `WeightEntry`, `AllocationView`, `GetRebalanceQuery`, `RebalanceView` and `SuggestionView` (contracts/ports.md).
   - `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/out/`: `LastClosePriceProvider` and `RebalanceSettings`.
   - Depends on T097.
-- [ ] T099 [US4] Adapters:
+- [X] T099 [US4] Adapters:
   - `src/main/java/com/challenge/fintual/portfoliomanagement/infrastructure/config/PortfolioProperties.java`, a `@ConfigurationProperties("portfolio")` record validated per contracts/configuration.md;
   - `src/main/java/com/challenge/fintual/portfoliomanagement/infrastructure/config/PortfolioRebalanceSettings.java`, which implements `RebalanceSettings`;
   - `src/main/java/com/challenge/fintual/portfoliomanagement/infrastructure/acl/MarketDataLastClosePriceProvider.java`, which calls `GetLastClosePricesPort`.
   - Depends on T098.
-- [ ] T100 [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/SetAllocationUseCase.java`: validates the catalog via `StockCatalog`, then replaces the allocation under `AccountLocks` (FR-011). Depends on T084 and T099.
-- [ ] T101 [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/GetRebalanceUseCase.java`. It loads a snapshot, requires an allocation, requests current prices once and last closes once for held ∪ allocation, and calls `RebalanceCalculator` with the thresholds from `RebalanceSettings`. It never saves (FR-007). Its Javadoc notes that this is the challenge's "rebalance method". Depends on T097–T099.
-- [ ] T102 [US4] `src/main/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/AllocationPutController.java` (with `dto/SetAllocationRequest.java` and `dto/AllocationResponse.java`) and `RebalanceGetController.java` (with `dto/RebalanceResponse.java`), with OpenAPI annotations (contracts/openapi.yaml, `setAllocation` and `getRebalance`). Depends on T100 and T101.
+- [X] T100 [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/SetAllocationUseCase.java`: validates the catalog via `StockCatalog`, then replaces the allocation under `AccountLocks` (FR-011). Depends on T084 and T099.
+- [X] T101 [US4] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/GetRebalanceUseCase.java`. It loads a snapshot, requires an allocation, requests current prices once and last closes once for held ∪ allocation, and calls `RebalanceCalculator` with the thresholds from `RebalanceSettings`. It never saves (FR-007). Its Javadoc notes that this is the challenge's "rebalance method". Depends on T097–T099.
+- [X] T102 [US4] `src/main/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/AllocationPutController.java` (with `dto/SetAllocationRequest.java` and `dto/AllocationResponse.java`) and `RebalanceGetController.java` (with `dto/RebalanceResponse.java`), with OpenAPI annotations (contracts/openapi.yaml, `setAllocation` and `getRebalance`). Depends on T100 and T101.
 
 **Checkpoint**: T088–T094 pass. US1–US4 each work on their own.
 
