@@ -17,6 +17,10 @@ import com.challenge.fintual.portfoliomanagement.domain.RebalanceReport;
 import com.challenge.fintual.portfoliomanagement.domain.TargetAllocation;
 import com.challenge.fintual.portfoliomanagement.domain.exceptions.PortfolioNotFoundException;
 import com.challenge.fintual.shared.domain.annotations.UseCase;
+import com.challenge.fintual.shared.domain.exceptions.DomainException;
+import com.challenge.fintual.shared.domain.exceptions.NotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
@@ -40,10 +44,14 @@ import java.util.stream.Collectors;
  * <p>A read-only simulation: it never saves, reserves units, or touches the balance, and takes no lock. A
  * portfolio that holds nothing gets an empty report with an invested value of 0.00 without asking for prices,
  * since {@code GOVT} never counts.
+ *
+ * <p>Logs one INFO line per rejection (unknown portfolio, no allocation, a price unavailable), with the portfolio
+ * id and the reason, never the full request (NFR-007, SC-010; research R12).
  */
 @UseCase
 public class GetRebalanceUseCase implements GetRebalancePort {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(GetRebalanceUseCase.class);
     private static final BigDecimal ZERO_AMOUNT = new BigDecimal("0.00");
 
     private final PortfolioRepository portfolios;
@@ -62,6 +70,15 @@ public class GetRebalanceUseCase implements GetRebalancePort {
 
     @Override
     public RebalanceView getRebalance(GetRebalanceQuery query) {
+        try {
+            return rebalance(query);
+        } catch (DomainException | NotFoundException rejection) {
+            LOGGER.info("Rebalance rejected: portfolioId={}, reason={}", query.portfolioId(), rejection.getMessage());
+            throw rejection;
+        }
+    }
+
+    private RebalanceView rebalance(GetRebalanceQuery query) {
         UUID portfolioId = query.portfolioId();
         Portfolio portfolio = portfolios.findById(portfolioId)
                 .orElseThrow(() -> new PortfolioNotFoundException(portfolioId));
