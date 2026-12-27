@@ -1526,3 +1526,55 @@ The IDE also gives the session its own ID, `lhsyd7fhk6n6` (`AIR_SESSION_ID`).
 - `src/main/java/com/challenge/fintual/marketdata/domain/exceptions/UnknownStockException.java`: T036: unknown ticker, 422
 - `src/main/java/com/challenge/fintual/marketdata/domain/exceptions/PriceUnavailableException.java`: T036: ticker without history, 422
 - `src/main/java/com/challenge/fintual/marketdata/infrastructure/config/MarketDataProperties.java`: T039: validated `market-data.*` configuration record
+
+---
+
+<!-- session: 0b9ce3b5-0b4b-40d4-bb80-3326b5bd026e turn: 1 -->
+## 2026-12-27 · Implement Phase 4 (investors, accounts, deposits)
+
+### Local commands
+
+- `/clear`: 
+
+### Prompt
+
+````text
+/speckit-implement Implement only Phase 4 from tasks. Stop after them*
+````
+
+### Reply (summary)
+
+- Implemented Phase 4 (US2: investors, accounts, portfolio view and deposits), T053–T074, and stopped there; the tasks are marked `[X]` in `tasks.md`.
+- `./mvnw verify` passes: 349 unit and ArchUnit tests, 24 Cucumber scenarios and 95.5% line coverage.
+- Endpoints: `POST /api/v1/investors` (investor, account and empty portfolio, three ids), `POST /api/v1/accounts/{id}/deposits` (400 for 0, negative or more than 2 decimals, never truncated; a retry records a second deposit) and `GET /api/v1/portfolios/{id}` (holdings sorted by ticker and the `GOVT` balance, read under the account lock).
+- Thread safety: atomic per-account balance updates and one account per investor in the in-memory repository, plus one lock per account; covered by concurrency tests with timeouts (100 concurrent deposits end at 1000.00 with 100 records).
+- Deviations: `Portfolio.targetAllocation` left for US4 and `addStocks`/`removeStocks` for US3; sorting tested in `PortfolioViewTest`; extra tests and reusable e2e helpers (`KnownInvestors`, `PortfolioSteps`); the investor's name is not logged.
+- No extension hooks; nothing committed. An untracked `.claude/skills/commit-changes/` folder appeared during the session and was left alone.
+
+**Files edited**
+
+- `src/test/java/com/challenge/fintual/accounts/domain/AccountTest.java`: T053: account balance rules (opening, increase, decrease, decimals)
+- `src/test/java/com/challenge/fintual/accounts/domain/DepositTest.java`: T053: deposit amount rules
+- `src/test/java/com/challenge/fintual/investors/domain/InvestorTest.java`: T054: blank name rejected
+- `src/test/java/com/challenge/fintual/accounts/infrastructure/persistence/InMemoryAccountRepositoryTest.java`: T055: concurrent balance changes, copies, one account per investor
+- `src/test/java/com/challenge/fintual/accounts/testsupport/AccountRepositoryStubs.java`: Mockito stubs shared by the Accounts use-case tests
+- `src/test/java/com/challenge/fintual/accounts/application/usecases/OpenAccountUseCaseTest.java`: T056: open account, second account rejected
+- `src/test/java/com/challenge/fintual/accounts/application/usecases/DepositUseCaseTest.java`: T056: deposit record, unknown account, invalid amount, retry
+- `src/test/java/com/challenge/fintual/accounts/application/usecases/GetBalanceUseCaseTest.java`: T056: balance read
+- `src/test/java/com/challenge/fintual/accounts/application/usecases/DecreaseBalanceUseCaseTest.java`: T056: decrease and insufficient funds
+- `src/test/java/com/challenge/fintual/accounts/application/usecases/IncreaseBalanceUseCaseTest.java`: T056: increase
+- `src/test/java/com/challenge/fintual/accounts/application/usecases/DepositConcurrencyTest.java`: spec US2 scenario 8 with the real adapters
+- `src/test/java/com/challenge/fintual/investors/application/usecases/CreateInvestorUseCaseTest.java`: T057: creation order and returned ids
+- `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/CreatePortfolioUseCaseTest.java`: T058: empty portfolio created
+- `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/GetPortfolioUseCaseTest.java`: T058: view read under the account lock, unknown portfolio
+- `src/test/java/com/challenge/fintual/portfoliomanagement/application/ports/in/PortfolioViewTest.java`: T058: holdings sorted by ticker
+- `src/test/java/com/challenge/fintual/portfoliomanagement/infrastructure/concurrency/ReentrantLockAccountLocksTest.java`: T058: mutual exclusion per account and independence across accounts
+- `src/test/java/com/challenge/fintual/portfoliomanagement/infrastructure/persistence/InMemoryPortfolioRepositoryTest.java`: repository stores and returns copies
+- `src/test/java/com/challenge/fintual/entrypoints/api/investors/InvestorPostControllerTest.java`: T059: 201 and 400 cases
+- `src/test/java/com/challenge/fintual/entrypoints/api/accounts/DepositPostControllerTest.java`: T059: 201, 400 and 404 cases
+- `src/test/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/PortfolioGetControllerTest.java`: T059: 200 and 404
+- `src/test/java/com/challenge/fintual/e2e/investors/KnownInvestors.java`: T060: scenario-scoped investor ids by name
+- `src/test/java/com/challenge/fintual/e2e/investors/InvestorSteps.java`: T060: investor creation steps
+- `src/test/java/com/challenge/fintual/e2e/accounts/DepositSteps.java`: T060: deposit steps
+- `src/test/java/com/challenge/fintual/e2e/JsonAmounts.java`: checks amounts and their decimals in the raw JSON
+- `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/PortfolioSteps.java`: portfolio view steps
