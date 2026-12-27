@@ -1,0 +1,14 @@
+# e2e profile: predictable runs for the Cucumber suite (testing.md, "Predictable e2e";
+# specs/001-portfolio-service-baseline/contracts/configuration.md, "e2e profile").
+# Only the keys that differ from src/main/resources/application.yaml are set here.
+
+market-data:
+  current-price:
+    latency-ms: { min: 0, max: 5 }
+  price-history:
+    latency-ms: { min: 0, max: 5 }
+    generate: false                 # read the test history as is, nothing is generated
+    file: classpath:marketdata/price-history-e2e.json   # known closes for every catalog ticker
+
+simulation:
+  random-seed: 42                   # repeatable seeding and any other randomness
