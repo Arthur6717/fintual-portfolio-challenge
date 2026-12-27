@@ -7,8 +7,10 @@ Reads the session transcript (~/.claude/projects/<project>/<session>.jsonl) and
 prints one JSON object with the session id and its turns. Each turn holds the
 user's prompt (verbatim), the local commands run before it, the questions Claude
 asked with the user's answers, Claude's final reply and the files Claude edited.
-The /save-conversation run itself is left out, and so is the automatic summary
-written when a session is compacted.
+A skill invoked as a slash command (e.g. /speckit-implement) counts as a prompt:
+its text is the command and its arguments only, never the skill body injected
+after it. The /save-conversation run itself is left out, and so is the automatic
+summary written when a session is compacted.
 
 SESSION_ID may belong to a session started from another folder (e.g. a design
 session): it is looked up in this project's transcript folder first, then in
@@ -28,6 +30,7 @@ import sys
 from datetime import datetime
 
 SAVE_COMMAND = "/save-conversation"
+SKILL_BODY_PREFIX = "Base directory for this skill:"  # how an injected skill body starts
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 MAX_REPLY_LINES = 10  # longer replies are summarized in the log
 
@@ -81,6 +84,14 @@ def local_date(timestamp):
         return datetime.fromisoformat(timestamp.replace("Z", "+00:00")).astimezone().date().isoformat()
     except (AttributeError, ValueError):
         return None
+
+
+def message_text(entry):
+    """The text of a transcript message, whether its content is a string or a list of blocks."""
+    content = entry.get("message", {}).get("content")
+    if isinstance(content, list):
+        return "\n".join(b.get("text", "") for b in content if b.get("type") == "text")
+    return content or ""
 
 
 def result_text(block):
@@ -167,7 +178,15 @@ def main():
         current["reply_fence"] = fence_for(reply)
         turns.append(current)
 
-    for entry in active_branch(path):
+    entries = active_branch(path)
+    # A skill invoked as a slash command (e.g. /speckit-implement) is a prompt, not a local
+    # command: its command entry is followed by an isMeta entry that injects the skill body.
+    skill_invocations = {
+        entry.get("parentUuid") for entry in entries
+        if entry.get("type") == "user" and entry.get("isMeta")
+        and message_text(entry).startswith(SKILL_BODY_PREFIX)}
+
+    for entry in entries:
         if entry.get("type") not in ("user", "assistant"):
             continue
         content = entry.get("message", {}).get("content")
@@ -226,8 +245,13 @@ def main():
                 current, in_save = None, True
                 continue
             args = tag(text, "command-args")
-            commands.append({"command": (name + " " + args).strip(), "output": ""})
-            continue
+            command = (name + " " + args).strip()
+            if entry.get("uuid") not in skill_invocations:
+                commands.append({"command": command, "output": ""})
+                continue
+            # The prompt is only the command and its arguments; the injected skill body (the
+            # isMeta entry after it) is skipped above and never logged.
+            text = command
         if text.startswith("<local-command-stdout>") or text.startswith("<bash-stdout>"):
             output = tag(text, "local-command-stdout") or tag(text, "bash-stdout")
             if commands:
