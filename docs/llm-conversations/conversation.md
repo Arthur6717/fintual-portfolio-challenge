@@ -1617,3 +1617,46 @@ The IDE also gives the session its own ID, `lhsyd7fhk6n6` (`AIR_SESSION_ID`).
 - `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/PortfolioSteps.java`: new step "the portfolio holds N X"
 - `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/OrderSteps.java`: T080: order steps over HTTP
 - `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Order.java`: T082: the `Order` entity with its side, type and status
+
+---
+
+<!-- session: afc1b12e-6ce4-4d75-87e2-ab44f8aa10f3 turn: 2 -->
+## 2026-12-27 · Commit the Phase 5 changes
+
+### Prompt
+
+````text
+/commit-changes
+````
+
+### Reply (summary)
+
+- Made 8 commits on `develop`, grouped by layer: the order controller and DTOs, the order domain, the buy and sell use cases with their ports, the ACL adapters, the unit and controller tests, the e2e feature and steps, the tasks marked in `tasks.md`, and the conversation log.
+- Nothing was pushed, and the working tree was left clean.
+
+---
+
+<!-- session: afc1b12e-6ce4-4d75-87e2-ab44f8aa10f3 turn: 3 -->
+## 2026-12-27 · Implement Phase 6 (target allocation and rebalance)
+
+### Prompt
+
+````text
+/speckit-implement Implement only Phase 6 from tasks. Stop after them*
+````
+
+### Reply (summary)
+
+- Implemented Phase 6 (US4) only and stopped there; T088–T102 marked `[X]` in `tasks.md`; `./mvnw verify` passes (494 unit and ArchUnit tests, 49 e2e tests including 17 new allocation and rebalance scenarios, 80% coverage check); nothing committed. The checklist passed (16/16) and no hooks ran.
+- `PUT /api/v1/portfolios/{id}/allocation` replaces the whole allocation under the account lock (200; 400 for a missing or malformed body; 404; 422 for broken allocation rules, keeping the previous allocation).
+- `GET /api/v1/portfolios/{id}/rebalance` returns the read-only report, asking for current prices and last closes once each for held ∪ allocated tickers; 422 without an allocation.
+- `RebalanceCalculator` is a pure domain service following research R8, with Javadoc on why it isn't a `Portfolio` method; `portfolio.rebalance` is validated at startup.
+- The 6-ticker performance test took 1.9 s for cold and warm together, within the 2.5 s / 1.5 s limits.
+- Departures: e2e versions of spec US4 scenarios 4 and 5 use stocks at 100.00 (e2e closes are all 100.00; the exact spec numbers are in `RebalanceCalculatorTest`); a warm rebalance takes about 1 s, not ~0.1 s, because the price API latency is paid on every call; an empty portfolio gets an empty report without asking for prices; an empty `weights` list is 422, not 400.
+- The rebalance takes no account lock: it reads a stored copy, so a concurrent allocation change is seen whole, never mixed.
+
+**Files edited**
+
+- `src/test/java/com/challenge/fintual/portfoliomanagement/domain/TargetAllocationTest.java`: T088: allocation rules (sum of 100.00, positive weights with two decimals, no `GOVT`, no duplicates, non-empty)
+- `src/test/java/com/challenge/fintual/portfoliomanagement/domain/RebalanceCalculatorTest.java`: T089: every FR-007 step, edge case and threshold
+- `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/RebalancePerformanceTest.java`: T094: SC-002 cold and warm limits with the real Market Data adapters
