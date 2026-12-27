@@ -255,13 +255,13 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 ### Tests for User Story 3 ⚠️ (write first, must fail)
 
-- [ ] T075 [P] [US3] `src/test/java/com/challenge/fintual/portfoliomanagement/domain/PortfolioTest.java` (orders part) and `OrderTest.java`. Cover:
+- [X] T075 [P] [US3] `src/test/java/com/challenge/fintual/portfoliomanagement/domain/PortfolioTest.java` (orders part) and `OrderTest.java`. Cover:
   - `addStocks` creates or increases a holding;
   - `removeStocks` beyond the holding, or for a ticker not held, throws `InsufficientHoldingsException`;
   - a holding is removed at 0;
   - quantity ≤ 0 throws `InvalidOrderException`;
   - the status is derived from requested and executed quantities (data-model.md › Order, "State").
-- [ ] T076 [P] [US3] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/BuyStocksUseCaseTest.java`, with Mockito ports. Cover:
+- [X] T076 [P] [US3] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/BuyStocksUseCaseTest.java`, with Mockito ports. Cover:
   - FILL_OR_KILL filled;
   - FILL_OR_KILL short of units → CANCELLED, with no balance, holding or units change;
   - IMMEDIATE_OR_CANCEL partial (3 of 5);
@@ -270,45 +270,45 @@ description: "Task list for the Portfolio Management Service Baseline"
   - `GOVT` or an unknown ticker → `UnknownStockException`;
   - the price is fetched before the account lock (Mockito `InOrder`);
   - the balance is decreased by the reserved × price amount, truncated (research R7).
-- [ ] T077 [P] [US3] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/SellStocksUseCaseTest.java`. Cover:
+- [X] T077 [P] [US3] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/SellStocksUseCaseTest.java`. Cover:
   - a sale of 2 of 5 at 120.00 → balance +240.00 and 2 units returned;
   - selling more than held, or a ticker not held → `InsufficientHoldingsException`, nothing changes;
   - the order is remove holding → increase balance → return units.
-- [ ] T078 [P] [US3] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/OrdersConcurrencyTest.java`, with the real in-memory adapters of all contexts and stubbed prices. Cover every `testing.md` money-and-units case:
+- [X] T078 [P] [US3] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/OrdersConcurrencyTest.java`, with the real in-memory adapters of all contexts and stubbed prices. Cover every `testing.md` money-and-units case:
   - concurrent buys on one account never overspend (two 600.00 buys on a 1000.00 balance → exactly one executes);
   - concurrent sells never sell more than held;
   - concurrent buys of one ticker from different accounts never exceed the units (FILL_OR_KILL all or nothing, IMMEDIATE_OR_CANCEL partial);
   - concurrent deposits and buys lose no update;
   - every successful reservation is matched by its balance decrease;
   - all tests run under a timeout (deadlock detection).
-- [ ] T079 [P] [US3] `src/test/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/OrderPostControllerTest.java`. Cover:
+- [X] T079 [P] [US3] `src/test/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/OrderPostControllerTest.java`. Cover:
   - 201 with FILLED, PARTIALLY_FILLED and CANCELLED;
   - 400 for a BUY without `type`, a SELL with `type`, an unknown `side`, quantity 0, a negative quantity or a fractional quantity;
   - 404 for an unknown portfolio;
   - 422 for insufficient funds or holdings.
-- [ ] T080 [P] [US3] `src/test/resources/features/portfoliomanagement/orders.feature` and `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/OrderSteps.java`. Cover:
+- [X] T080 [P] [US3] `src/test/resources/features/portfoliomanagement/orders.feature` and `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/OrderSteps.java`. Cover:
   - deposit → buy → `GET /api/v1/portfolios/{id}` (`testing.md` mandatory);
   - FILL_OR_KILL cancelled and IMMEDIATE_OR_CANCEL partially filled, with units reduced through another investor's buys;
   - selling more than held → 422.
 
 ### Implementation for User Story 3
 
-- [ ] T081 [P] [US3] Extend `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Portfolio.java` with `addStocks` and `removeStocks` (data-model.md › `Portfolio.holdings`, `Holding.quantity`). Add `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/InsufficientHoldingsException.java`, `InvalidOrderException.java` and `UnknownStockException.java` (all `DomainException`).
-- [ ] T082 [P] [US3] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Order.java` (data-model.md › `Order.id`, `Order.portfolioId`, `Order.side`, `Order.type`, `Order.ticker`, `Order.requestedQuantity`, `Order.executedQuantity`, `Order.price`, `Order.amount`, `Order.status`; transitions per data-model.md › Order, "State").
-- [ ] T083 [US3] Ports:
+- [X] T081 [P] [US3] Extend `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Portfolio.java` with `addStocks` and `removeStocks` (data-model.md › `Portfolio.holdings`, `Holding.quantity`). Add `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/InsufficientHoldingsException.java`, `InvalidOrderException.java` and `UnknownStockException.java` (all `DomainException`).
+- [X] T082 [P] [US3] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Order.java` (data-model.md › `Order.id`, `Order.portfolioId`, `Order.side`, `Order.type`, `Order.ticker`, `Order.requestedQuantity`, `Order.executedQuantity`, `Order.price`, `Order.amount`, `Order.status`; transitions per data-model.md › Order, "State").
+- [X] T083 [US3] Ports:
   - `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/in/`: `BuyStocksPort` and `SellStocksPort`, with `BuyStocksCommand`, `SellStocksCommand` and `OrderResult` (contracts/ports.md).
   - `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/out/`: `CurrentPriceProvider`, `StockUnits` (`available`, `reserve(ticker, qty, mode)`, `returnUnits`) and `StockCatalog` (`unknownOf(tickers)`).
   - Extend `AccountBalances` with `decrease` and `increase`.
   - Depends on T081 and T082.
-- [ ] T084 [US3] ACL adapters in `src/main/java/com/challenge/fintual/portfoliomanagement/infrastructure/acl/`:
+- [X] T084 [US3] ACL adapters in `src/main/java/com/challenge/fintual/portfoliomanagement/infrastructure/acl/`:
   - `MarketDataCurrentPriceProvider` (calls `GetCurrentPricesPort`);
   - `MarketDataStockUnits` (calls `GetStockAvailabilityPort`, `ReserveUnitsPort` and `ReturnUnitsPort`);
   - `MarketDataStockCatalog` (calls `FindStocksPort`);
   - extend `AccountsAccountBalances` (calls `DecreaseBalancePort` and `IncreaseBalancePort`).
   - Translate Market Data's `UnknownStockException` into this context's own. Depends on T051, T066 and T083.
-- [ ] T085 [US3] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/BuyStocksUseCase.java`. It fetches the price first, then runs the research R7 "Buy sequence" under `AccountLocks`, and logs INFO for the order and for each rejection (FR-004, clarified 2026-12-26; research R12). Depends on T084.
-- [ ] T086 [US3] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/SellStocksUseCase.java`. It fetches the price first, then runs the research R7 "Sell sequence" under `AccountLocks`, with logging (FR-003, FR-004). Depends on T084.
-- [ ] T087 [US3] `src/main/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/OrderPostController.java` with `dto/CreateOrderRequest.java` and `dto/OrderResponse.java`. It dispatches by `side` to `BuyStocksPort` or `SellStocksPort`, checks the request with `RequestChecks`, and carries the OpenAPI annotations (contracts/openapi.yaml, `placeOrder`). Depends on T085 and T086.
+- [X] T085 [US3] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/BuyStocksUseCase.java`. It fetches the price first, then runs the research R7 "Buy sequence" under `AccountLocks`, and logs INFO for the order and for each rejection (FR-004, clarified 2026-12-26; research R12). Depends on T084.
+- [X] T086 [US3] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/SellStocksUseCase.java`. It fetches the price first, then runs the research R7 "Sell sequence" under `AccountLocks`, with logging (FR-003, FR-004). Depends on T084.
+- [X] T087 [US3] `src/main/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/OrderPostController.java` with `dto/CreateOrderRequest.java` and `dto/OrderResponse.java`. It dispatches by `side` to `BuyStocksPort` or `SellStocksPort`, checks the request with `RequestChecks`, and carries the OpenAPI annotations (contracts/openapi.yaml, `placeOrder`). Depends on T085 and T086.
 
 **Checkpoint**: T075–T080 pass. US1–US3 each work on their own.
 
