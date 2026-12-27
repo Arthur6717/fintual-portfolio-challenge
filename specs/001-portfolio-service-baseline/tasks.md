@@ -384,29 +384,29 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 ### Tests for User Story 5 ⚠️ (write first, must fail)
 
-- [ ] T103 [P] [US5] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/SeedHoldingsUseCaseTest.java`. Cover:
+- [X] T103 [P] [US5] `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/SeedHoldingsUseCaseTest.java`. Cover:
   - it reserves each holding ALL_OR_NOTHING;
   - it never calls price ports or `AccountBalances.decrease`;
   - a failed reservation throws `InsufficientUnitsException`;
   - it runs under the account lock.
-- [ ] T104 [P] [US5] `src/test/java/com/challenge/fintual/entrypoints/jobs/config/SeedingPropertiesTest.java` (`ApplicationContextRunner`): every invalid seeding value in contracts/configuration.md fails at startup.
-- [ ] T105 [P] [US5] `src/test/java/com/challenge/fintual/entrypoints/jobs/StartupDataSeederTest.java`, with mocked inbound ports and a fixed seed. Cover:
+- [X] T104 [P] [US5] `src/test/java/com/challenge/fintual/entrypoints/jobs/config/SeedingPropertiesTest.java` (`ApplicationContextRunner`): every invalid seeding value in contracts/configuration.md fails at startup.
+- [X] T105 [P] [US5] `src/test/java/com/challenge/fintual/entrypoints/jobs/StartupDataSeederTest.java`, with mocked inbound ports and a fixed seed. Cover:
   - 10 investors;
   - balances within `initial-balance`, 2 decimals;
   - 2–5 holdings of 1–5 units;
   - the allocation is the held tickers + 1 ticker not held, with equal weights and the remainder on the last (e.g. 33.33 / 33.33 / 33.34), adding up to 100.00;
   - the same seed produces identical tickers, quantities, balances and weights (SC-007);
   - `investors × units-per-holding.max > max-units-per-stock` throws before any port is called (research R10, R11).
-- [ ] T106 [P] [US5] `src/test/resources/features/seeding/seeding.feature` and `src/test/java/com/challenge/fintual/e2e/seeding/SeedingSteps.java`. They read the seeded portfolio ids from `StartupDataSeeder#seededInvestors()`, then use HTTP to:
+- [X] T106 [P] [US5] `src/test/resources/features/seeding/seeding.feature` and `src/test/java/com/challenge/fintual/e2e/seeding/SeedingSteps.java`. They read the seeded portfolio ids from `StartupDataSeeder#seededInvestors()`, then use HTTP to:
   - view each portfolio;
   - check the units reserved through `GetStockAvailabilityPort`;
   - deposit, buy, change the allocation and rebalance a seeded portfolio (spec US5 scenarios 1–3 and 5).
 
 ### Implementation for User Story 5
 
-- [ ] T107 [US5] `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/in/SeedHoldingsPort.java` with `SeedHoldingsCommand`, `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/InsufficientUnitsException.java`, and `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/SeedHoldingsUseCase.java`. Under `AccountLocks`, it reserves each holding through `StockUnits` ALL_OR_NOTHING, then `addStocks` and saves; no price, no balance change (NFR-008; `architecture.md`). Depends on T084.
-- [ ] T108 [P] [US5] `src/main/java/com/challenge/fintual/entrypoints/jobs/config/SeedingProperties.java`: a `@ConfigurationProperties("seeding")` record validated per contracts/configuration.md.
-- [ ] T109 [US5] `src/main/java/com/challenge/fintual/entrypoints/jobs/StartupDataSeeder.java`, an `ApplicationRunner` implementing research R11:
+- [X] T107 [US5] `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/in/SeedHoldingsPort.java` with `SeedHoldingsCommand`, `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/InsufficientUnitsException.java`, and `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/SeedHoldingsUseCase.java`. Under `AccountLocks`, it reserves each holding through `StockUnits` ALL_OR_NOTHING, then `addStocks` and saves; no price, no balance change (NFR-008; `architecture.md`). Depends on T084.
+- [X] T108 [P] [US5] `src/main/java/com/challenge/fintual/entrypoints/jobs/config/SeedingProperties.java`: a `@ConfigurationProperties("seeding")` record validated per contracts/configuration.md.
+- [X] T109 [US5] `src/main/java/com/challenge/fintual/entrypoints/jobs/StartupDataSeeder.java`, an `ApplicationRunner` implementing research R11:
   - it first checks units feasibility via `GetStockAvailabilityPort`;
   - it uses `SimulationProperties.randomFor("seeding")` and the `ListStocksPort` catalog order;
   - it calls `CreateInvestorPort` → `SeedHoldingsPort` → `SetAllocationPort`;
@@ -421,7 +421,7 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 **Purpose**: documentation (NFR-005), observability check (NFR-007), traceability (Principle I) and the final gate (NFR-006).
 
-- [ ] T110 [P] Write the C4 diagrams in Mermaid in `docs/diagrams/` (research R15):
+- [ ] T110 [P] Create C4 diagrams in Mermaid and an additional version in .drawio within `docs/diagrams/` (refer to R15):
   - `c4-1-context.md`;
   - `c4-2-container.md`;
   - `c4-3-components-marketdata.md`, `c4-3-components-accounts.md`, `c4-3-components-investors.md` and `c4-3-components-portfoliomanagement.md`;
