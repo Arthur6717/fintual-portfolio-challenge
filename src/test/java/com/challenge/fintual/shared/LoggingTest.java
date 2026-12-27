@@ -12,22 +12,32 @@ import com.challenge.fintual.accounts.domain.exceptions.AccountNotFoundException
 import com.challenge.fintual.accounts.domain.exceptions.InvalidAmountException;
 import com.challenge.fintual.entrypoints.api.ApiExceptionHandler;
 import com.challenge.fintual.entrypoints.api.InvalidRequestException;
+import com.challenge.fintual.marketdata.domain.exceptions.PriceUnavailableException;
 import com.challenge.fintual.portfoliomanagement.application.ports.in.BuyStocksCommand;
+import com.challenge.fintual.portfoliomanagement.application.ports.in.GetPortfolioQuery;
+import com.challenge.fintual.portfoliomanagement.application.ports.in.GetRebalanceQuery;
 import com.challenge.fintual.portfoliomanagement.application.ports.in.OrderResult;
 import com.challenge.fintual.portfoliomanagement.application.ports.in.OrderType;
 import com.challenge.fintual.portfoliomanagement.application.ports.in.SellStocksCommand;
 import com.challenge.fintual.portfoliomanagement.application.ports.out.AccountBalances;
 import com.challenge.fintual.portfoliomanagement.application.ports.out.AccountLocks;
 import com.challenge.fintual.portfoliomanagement.application.ports.out.CurrentPriceProvider;
+import com.challenge.fintual.portfoliomanagement.application.ports.out.LastClosePriceProvider;
 import com.challenge.fintual.portfoliomanagement.application.ports.out.PortfolioRepository;
+import com.challenge.fintual.portfoliomanagement.application.ports.out.RebalanceSettings;
 import com.challenge.fintual.portfoliomanagement.application.ports.out.StockCatalog;
 import com.challenge.fintual.portfoliomanagement.application.ports.out.StockUnits;
 import com.challenge.fintual.portfoliomanagement.application.ports.out.StockUnits.ReservationMode;
 import com.challenge.fintual.portfoliomanagement.application.usecases.BuyStocksUseCase;
+import com.challenge.fintual.portfoliomanagement.application.usecases.GetPortfolioUseCase;
+import com.challenge.fintual.portfoliomanagement.application.usecases.GetRebalanceUseCase;
 import com.challenge.fintual.portfoliomanagement.application.usecases.SellStocksUseCase;
 import com.challenge.fintual.portfoliomanagement.domain.Portfolio;
+import com.challenge.fintual.portfoliomanagement.domain.TargetAllocation;
+import com.challenge.fintual.portfoliomanagement.domain.exceptions.AllocationNotDefinedException;
 import com.challenge.fintual.portfoliomanagement.domain.exceptions.InsufficientFundsException;
 import com.challenge.fintual.portfoliomanagement.domain.exceptions.InsufficientHoldingsException;
+import com.challenge.fintual.portfoliomanagement.domain.exceptions.PortfolioNotFoundException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +63,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
@@ -70,7 +81,7 @@ class LoggingTest {
     private static final BigDecimal PRICE = new BigDecimal("100.00");
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-27T10:00:00Z"), ZoneOffset.UTC);
     private static final List<Class<?>> LOGGING_CLASSES = List.of(BuyStocksUseCase.class, SellStocksUseCase.class,
-            DepositUseCase.class, ApiExceptionHandler.class);
+            DepositUseCase.class, GetRebalanceUseCase.class, GetPortfolioUseCase.class, ApiExceptionHandler.class);
 
     @Mock
     private PortfolioRepository portfolios;
@@ -84,6 +95,10 @@ class LoggingTest {
     private StockUnits units;
     @Mock
     private StockCatalog catalog;
+    @Mock
+    private LastClosePriceProvider lastCloses;
+    @Mock
+    private RebalanceSettings rebalanceSettings;
     @Mock
     private AccountRepository accounts;
     @Mock
@@ -209,6 +224,47 @@ class LoggingTest {
     }
 
     @Test
+    void shouldLogOneInfoEntryWithPortfolioIdWhenRebalanceHasNoAllocation() {
+        assertThatThrownBy(() -> getRebalance().getRebalance(new GetRebalanceQuery(portfolio.id())))
+                .isInstanceOf(AllocationNotDefinedException.class);
+
+        assertThat(singleInfoMessage()).contains("Rebalance rejected", "portfolioId=" + portfolio.id(), "reason=");
+    }
+
+    @Test
+    void shouldLogOneInfoEntryWithPortfolioIdWhenRebalancePortfolioIsUnknown() {
+        UUID unknown = UUID.randomUUID();
+
+        assertThatThrownBy(() -> getRebalance().getRebalance(new GetRebalanceQuery(unknown)))
+                .isInstanceOf(PortfolioNotFoundException.class);
+
+        assertThat(singleInfoMessage()).contains("Rebalance rejected", "portfolioId=" + unknown, "reason=");
+    }
+
+    @Test
+    void shouldLogOneInfoEntryWithPortfolioIdAndTickerWhenRebalancePriceIsUnavailable() {
+        portfolio.replaceAllocation(TargetAllocation.of(List.of(
+                new TargetAllocation.Weight("AAPL", new BigDecimal("100.00")))));
+        doThrow(new PriceUnavailableException(List.of("AAPL"))).when(prices).currentPrices(any());
+
+        assertThatThrownBy(() -> getRebalance().getRebalance(new GetRebalanceQuery(portfolio.id())))
+                .isInstanceOf(PriceUnavailableException.class);
+
+        assertThat(singleInfoMessage()).contains("Rebalance rejected", "portfolioId=" + portfolio.id(),
+                "reason=", "AAPL");
+    }
+
+    @Test
+    void shouldLogOneInfoEntryWithPortfolioIdWhenViewedPortfolioIsUnknown() {
+        UUID unknown = UUID.randomUUID();
+
+        assertThatThrownBy(() -> getPortfolio().getPortfolio(new GetPortfolioQuery(unknown)))
+                .isInstanceOf(PortfolioNotFoundException.class);
+
+        assertThat(singleInfoMessage()).contains("Portfolio view rejected", "portfolioId=" + unknown, "reason=");
+    }
+
+    @Test
     void shouldLogOneInfoEntryWithPathIdsAndNoBodyWhenRequestCheckRejectsIt() {
         UUID accountId = UUID.randomUUID();
         MockHttpServletRequest request = new MockHttpServletRequest("POST",
@@ -228,6 +284,14 @@ class LoggingTest {
 
     private SellStocksUseCase sellStocks() {
         return new SellStocksUseCase(portfolios, balances, locks, prices, units, catalog);
+    }
+
+    private GetRebalanceUseCase getRebalance() {
+        return new GetRebalanceUseCase(portfolios, prices, lastCloses, rebalanceSettings);
+    }
+
+    private GetPortfolioUseCase getPortfolio() {
+        return new GetPortfolioUseCase(portfolios, balances, locks);
     }
 
     private DepositUseCase depositUseCase() {
