@@ -1,0 +1,7 @@
+target/
+.idea/
+.claude/
+.git/
+**/.DS_Store
+*.iml
+*.pdf
