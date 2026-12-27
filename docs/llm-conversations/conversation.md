@@ -1700,3 +1700,85 @@ The IDE also gives the session its own ID, `lhsyd7fhk6n6` (`AIR_SESSION_ID`).
 - `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/SeedHoldingsUseCase.java`: T107: reserves and assigns holdings under the account lock
 - `src/main/java/com/challenge/fintual/entrypoints/jobs/config/SeedingProperties.java`: T108: validated `seeding.*` settings
 - `src/main/java/com/challenge/fintual/entrypoints/jobs/StartupDataSeeder.java`: T109: startup runner implementing research R11
+
+---
+
+<!-- session: 2eddd940-6484-48aa-b6c1-1fb38848e564 turn: 2 -->
+## 2026-12-27 · Commit the Phase 7 changes
+
+### Prompt
+
+````text
+/commit-changes
+````
+
+### Reply (summary)
+
+- Made 8 commits on `develop` (f8ac639 … fd62f9e); the working tree is clean afterwards.
+- The `.gitkeep` deletion was already staged, so it got its own commit first.
+- The one-line `CucumberSpringConfiguration.java` change went into the e2e test commit, since it only registers the seeding snapshot class those tests use.
+- Commits follow the skill's grouping, so `03f97e7` and `0a80c43` don't compile by themselves (they use the seed holdings port added in `4cb285f`); the full history builds.
+- Nothing was pushed.
+
+---
+
+<!-- session: 7213c1a6-e4c2-4d98-b181-df9abbcd5f97 turn: 1 -->
+## 2026-12-27 · Implement Phase 8 (polish and cross-cutting concerns)
+
+### Local commands
+
+- `/clear`: (no output)
+
+### Prompt
+
+````text
+/speckit-implement Implement only Phase 8 from tasks. Stop after them*
+````
+
+### Reply (summary)
+
+- Completed Phase 8 (T110–T117) and marked it `[X]` in `tasks.md`; `./mvnw verify` passes (549 unit/ArchUnit and 52 e2e/IT tests, 97.95% merged line coverage). No hooks ran (no `.specify/extensions.yml`); nothing committed.
+- T110: 8 C4 diagrams in `docs/diagrams/` (context, container, components per context, buy-order and rebalance sequences), each in Mermaid and draw.io, generated from one script kept in the scratchpad; Mermaid passes the official parser, draw.io layout not checked by eye.
+- T111: README with how to run, endpoints, configuration, the two deliberate deviations, architecture, tests and doc links.
+- T112: `LoggingTest` found that 400 rejections from controller checks were never logged; `ApiExceptionHandler` now logs them once (method, path, reason, never the body).
+- T113: fixed three OpenAPI gaps: `/api/1/...` paths rewritten to `/api/v1/...` by a new `OpenApiConfig`, response fields marked required, and JSON as the default media type.
+- T114: added FR/NFR IDs to 5 Javadocs and wrote `docs/traceability.md`; added ArchUnit naming rules (NFR-004) and `DocumentationTest` (NFR-005) so every requirement has a test.
+- T115/T117: `FintualApplicationStarterIT` now checks the 10 seeded investors; the quickstart checks passed against a running instance, including identical seeding with seed 42.
+- Decisions to confirm: a 400 added to two GETs in `contracts/openapi.yaml`, the new `OpenApiConfig` and `application.yaml` key, and the extra logging fix and tests beyond the task list.
+
+**Files edited**
+
+- `/private/tmp/claude-501/s/472228650614/scratchpad/diagrams/gen.py`: temporary script that generates the Mermaid and draw.io diagrams.
+- `/private/tmp/claude-501/s/472228650614/scratchpad/diagrams/specs.py`: temporary contents of the eight diagrams for the generator.
+- `src/test/java/com/challenge/fintual/shared/LoggingTest.java`: new test for one INFO log per order, deposit and rejection (SC-010).
+- `src/main/java/com/challenge/fintual/entrypoints/api/OpenApiConfig.java`: new customizer that publishes `/api/v1/...` paths in the OpenAPI document.
+- `src/main/java/com/challenge/fintual/entrypoints/api/investors/dto/InvestorResponse.java`: wrapped a long `@Schema` line after marking fields required.
+- `src/test/java/com/challenge/fintual/entrypoints/api/OpenApiConfigTest.java`: new unit test of the versioned-path customizer.
+- `src/test/java/com/challenge/fintual/architecture/ArchitectureTest.java`: three ArchUnit naming rules for Stock vs Holding (NFR-004).
+- `src/test/java/com/challenge/fintual/DocumentationTest.java`: new test that the Mermaid and draw.io diagrams exist (NFR-005).
+- `docs/traceability.md`: new FR/NFR/SC to tests and features mapping (SC-009).
+- `src/test/java/com/challenge/fintual/FintualApplicationStarterIT.java`: now checks the default context seeds 10 investors with holdings.
+- `README.md`: full README for running, the API, configuration, deviations, architecture and tests.
+- `docs/diagrams/README.md`: new index of the diagrams.
+
+---
+
+<!-- session: 7213c1a6-e4c2-4d98-b181-df9abbcd5f97 turn: 2 -->
+## 2026-12-27 · Any phase left before running speckit-converge
+
+### Prompt
+
+````text
+Is there any phase that needs to be implemented before executing the "specify converge" step?
+````
+
+### Reply (summary)
+
+- No: all 8 phases in `tasks.md` are implemented, 117 tasks (T001–T117) with none open, shown in a table per phase.
+- `/speckit-converge` can run now.
+- Suggested committing the Phase 8 changes first, so converge starts from a clean tree and any new tasks show as their own diff.
+- Suggested starting a fresh session (`/clear`), since the context was at 63% and converge rereads the spec, plan, tasks and code.
+
+### Local commands (after the last prompt)
+
+- `/effort`: Cancelled
