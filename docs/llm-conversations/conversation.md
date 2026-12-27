@@ -1578,3 +1578,42 @@ The IDE also gives the session its own ID, `lhsyd7fhk6n6` (`AIR_SESSION_ID`).
 - `src/test/java/com/challenge/fintual/e2e/accounts/DepositSteps.java`: T060: deposit steps
 - `src/test/java/com/challenge/fintual/e2e/JsonAmounts.java`: checks amounts and their decimals in the raw JSON
 - `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/PortfolioSteps.java`: portfolio view steps
+
+---
+
+<!-- session: afc1b12e-6ce4-4d75-87e2-ab44f8aa10f3 turn: 1 -->
+## 2026-12-27 · Implement Phase 5 (buy and sell orders)
+
+### Local commands
+
+- `/clear`: (no output)
+
+### Prompt
+
+````text
+/speckit-implement Implement only Phase 5 from tasks. Stop after them*
+````
+
+### Reply (summary)
+
+- Implemented Phase 5 (US3, buy and sell orders) only and stopped there; T075–T087 marked `[X]` in `tasks.md`; `./mvnw verify` passes (417 unit and ArchUnit tests, 32 e2e tests, 80% coverage check); nothing committed.
+- The checklist passed (16/16) and there is no `.specify/extensions.yml`, so no hooks ran; the tests were written before the code but not run in between to see them fail.
+- Added `POST /api/v1/portfolios/{id}/orders`: 201 for every processed order (including cancelled and partially filled ones), 400 for bad input, 404 for an unknown portfolio, 422 for too little money, selling more than held, an unknown ticker or `GOVT`.
+- Buys fetch the price before the account lock; under the lock they compute the fillable units, check the money against them, reserve the units, take the money and add the holding. Sells check the holding on a snapshot first (no price wait for an impossible sale), then remove the shares, credit `GOVT` and give the units back.
+- `OrdersConcurrencyTest` covers every required money-and-units case with the real in-memory parts of all three contexts, each under a timeout; one INFO log line per processed order and per rejection.
+- Departures from the task text: Portfolio Management has its own `InsufficientFundsException` (a fourth exception not in T081), and Market Data's `UnknownStockException` is never caught and translated (T084), because ArchUnit forbids importing another context's domain; the use cases check the catalog first and throw their own `UnknownStockException`.
+- Added safety step: if taking the money ever fails after units were reserved, the buy gives the units back before passing the error on.
+- The response leaves out `type` for sells; each e2e scenario uses its own tickers and checks units relative to what it noted, since units are shared across scenarios.
+
+**Files edited**
+
+- `src/test/java/com/challenge/fintual/portfoliomanagement/domain/PortfolioTest.java`: T075: adding and removing holdings, never more than held
+- `src/test/java/com/challenge/fintual/portfoliomanagement/domain/OrderTest.java`: T075: order status derived from requested and executed quantities, fillable quantity and truncated cost
+- `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/BuyStocksUseCaseTest.java`: T076: buy sequence with Mockito ports, price fetched before the lock
+- `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/SellStocksUseCaseTest.java`: T077: sell sequence and its order (remove holding, credit balance, return units)
+- `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/OrdersConcurrencyTest.java`: T078: money and units under concurrency with the real in-memory adapters
+- `src/test/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/OrderPostControllerTest.java`: T079: controller slice for 201, 400, 404 and 422
+- `src/test/resources/features/portfoliomanagement/orders.feature`: T080: e2e order scenarios
+- `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/PortfolioSteps.java`: new step "the portfolio holds N X"
+- `src/test/java/com/challenge/fintual/e2e/portfoliomanagement/OrderSteps.java`: T080: order steps over HTTP
+- `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Order.java`: T082: the `Order` entity with its side, type and status
