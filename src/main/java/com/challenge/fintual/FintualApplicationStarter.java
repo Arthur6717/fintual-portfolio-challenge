@@ -29,7 +29,7 @@ public class FintualApplicationStarter {
     private static final List<Class<? extends Annotation>> CUSTOM_STEREOTYPES = List.of(UseCase.class);
     private static final Logger LOGGER = LoggerFactory.getLogger(FintualApplicationStarter.class);
 
-    void main(String[] args) {
+    public static void main(String[] args) {
         SpringApplication.run(FintualApplicationStarter.class, args);
     }
 
