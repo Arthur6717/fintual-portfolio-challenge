@@ -521,3 +521,10 @@ T088 TargetAllocationTest · T089 RebalanceCalculatorTest · T096 RebalanceRepor
 - Commits and pushes are made by the user (constitution); "commit after each task" does not apply to the agent.
 - Do not create or modify `CLAUDE.md` or `.claude/rules/**`, and do not run agent-context update scripts (constitution, "Protected files").
 - `docs/llm-conversations/conversation.md` is updated only through `/save-conversation`.
+
+---
+
+## Phase 9: Convergence
+
+- [X] T118 Log every rejection of the read use cases at INFO with its ids and reason, never the full request: in `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/GetRebalanceUseCase.java` (`PortfolioNotFoundException` 404, `AllocationNotDefinedException` 422, propagated `PriceUnavailableException` 422) and `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/GetPortfolioUseCase.java` (`PortfolioNotFoundException` 404), following the catch-log-rethrow pattern of `SetAllocationUseCase`. Add one test per case to `src/test/java/com/challenge/fintual/shared/LoggingTest.java`. Today `ApiExceptionHandler` does not log 404/422 because its Javadoc says the use case that threw them already did, which these two do not, per SC-010, NFR-007 (partial)
+- [X] T119 Log the 400s that Spring detects before a controller runs (unreadable JSON, missing body, malformed path id, unsupported or missing API version) once at INFO, with method, path and reason and never the body. Do this in `src/main/java/com/challenge/fintual/entrypoints/api/ApiExceptionHandler.java`, e.g. by overriding `handleExceptionInternal`, and update its Javadoc to match. Cover it in `src/test/java/com/challenge/fintual/shared/LoggingTest.java` or `src/test/java/com/challenge/fintual/entrypoints/api/ApiExceptionHandlerTest.java`, per SC-010, NFR-007 (partial)
