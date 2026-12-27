@@ -2,6 +2,7 @@ package com.challenge.fintual.entrypoints.api;
 
 import com.challenge.fintual.shared.domain.exceptions.DomainException;
 import com.challenge.fintual.shared.domain.exceptions.NotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,11 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  *   <li>anything else → 500 with a generic detail; the cause is logged, never returned.</li>
  * </ul>
  * Responses never include a stack trace.
+ *
+ * <p>Logging (NFR-007; research R12): a rejection by the controllers' request checks never reaches a use case,
+ * so it is logged here, once, at INFO with the method, the path (which carries the ids) and the reason, never
+ * the request body. 404 and 422 rejections are already logged by the use case that threw them, so they are not
+ * logged again.
  */
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
@@ -31,7 +37,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     static final String UNEXPECTED_ERROR_DETAIL = "An unexpected error occurred";
 
     @ExceptionHandler(InvalidRequestException.class)
-    public ProblemDetail handleInvalidRequest(InvalidRequestException exception) {
+    public ProblemDetail handleInvalidRequest(InvalidRequestException exception, HttpServletRequest request) {
+        LOGGER.info("Request rejected: method={}, path={}, reason={}", request.getMethod(), request.getRequestURI(),
+                exception.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
