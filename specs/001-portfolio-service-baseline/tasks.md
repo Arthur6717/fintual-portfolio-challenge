@@ -39,15 +39,15 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 **Purpose**: project skeleton, configuration file and e2e harness.
 
-- [ ] T001 Create the package skeleton from plan.md "Source Code": `domain/`, `application/ports/in/`, `application/ports/out/`, `application/usecases/` and `infrastructure/` for each context, plus `entrypoints/api/<context>/dto/` and `entrypoints/jobs/config/`. Root: `src/main/java/com/challenge/fintual/`. Delete each `.gitkeep` once its folder has a real file.
-- [ ] T002 Write every key in `src/main/resources/application.yaml`: the NFR-009 defaults from `INITIAL_REQUIREMENTS.md`, `market-data.price-history.file` (empty) and `generate: true` (research R2), and `spring.mvc.apiversion.use.path-segment: 1` and `supported: 1` (research R1). Keep `server.port` and `spring.application.name`. See contracts/configuration.md.
-- [ ] T003 [P] Create the stock catalog in `src/main/resources/marketdata/nasdaq-100.txt`: the current NASDAQ-100 constituents, one ticker per line, sorted, no `GOVT` (FR-008; spec assumption "NASDAQ-100 catalog").
-- [ ] T004 [P] Create the `e2e` profile in `src/test/resources/application-e2e.yaml`: fixed `simulation.random-seed: 42`, latencies `{min: 0, max: 5}`, `market-data.price-history.generate: false` and `file: classpath:marketdata/price-history-e2e.json` (contracts/configuration.md, "`e2e` profile").
-- [ ] T005 [P] Create the Cucumber harness:
+- [X] T001 Create the package skeleton from plan.md "Source Code": `domain/`, `application/ports/in/`, `application/ports/out/`, `application/usecases/` and `infrastructure/` for each context, plus `entrypoints/api/<context>/dto/` and `entrypoints/jobs/config/`. Root: `src/main/java/com/challenge/fintual/`. Delete each `.gitkeep` once its folder has a real file.
+- [X] T002 Write every key in `src/main/resources/application.yaml`: the NFR-009 defaults from `INITIAL_REQUIREMENTS.md`, `market-data.price-history.file` (empty) and `generate: true` (research R2), and `spring.mvc.apiversion.use.path-segment: 1` and `supported: 1` (research R1). Keep `server.port` and `spring.application.name`. See contracts/configuration.md.
+- [X] T003 [P] Create the stock catalog in `src/main/resources/marketdata/nasdaq-100.txt`: the current NASDAQ-100 constituents, one ticker per line, sorted, no `GOVT` (FR-008; spec assumption "NASDAQ-100 catalog").
+- [X] T004 [P] Create the `e2e` profile in `src/test/resources/application-e2e.yaml`: fixed `simulation.random-seed: 42`, latencies `{min: 0, max: 5}`, `market-data.price-history.generate: false` and `file: classpath:marketdata/price-history-e2e.json` (contracts/configuration.md, "`e2e` profile").
+- [X] T005 [P] Create the Cucumber harness:
   - `src/test/java/com/challenge/fintual/e2e/CucumberIT.java`: a `@Suite` with `@IncludeEngines("cucumber")`, `@SelectClasspathResource("features")`, and the glue set to `com.challenge.fintual.e2e`.
   - `src/test/java/com/challenge/fintual/e2e/CucumberSpringConfiguration.java`: `@CucumberContextConfiguration`, `@SpringBootTest(webEnvironment = RANDOM_PORT)`, `@ActiveProfiles("e2e")`.
   - `src/test/java/com/challenge/fintual/e2e/ApiClient.java`: a shared HTTP helper bound to the random port, used by the step definitions.
-- [ ] T006 Create the test price history in `src/test/resources/marketdata/price-history-e2e.json`. It needs known closes for every ticker in T003, in the research R2 format (ticker → `[{date, close}]`). The default is 3 days per ticker with a last close of 100.00; list in a top comment of the steps file (T031) any ticker given different closes. Depends on T003.
+- [X] T006 Create the test price history in `src/test/resources/marketdata/price-history-e2e.json`. It needs known closes for every ticker in T003, in the research R2 format (ticker → `[{date, close}]`). The default is 3 days per ticker with a last close of 100.00; list in a top comment of the steps file (T031) any ticker given different closes. Depends on T003.
 
 ---
 
