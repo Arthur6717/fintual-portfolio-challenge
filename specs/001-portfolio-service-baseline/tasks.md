@@ -189,55 +189,55 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 ### Tests for User Story 2 ⚠️ (write first, must fail)
 
-- [ ] T053 [P] [US2] `src/test/java/com/challenge/fintual/accounts/domain/AccountTest.java` and `DepositTest.java`. Cover:
+- [X] T053 [P] [US2] `src/test/java/com/challenge/fintual/accounts/domain/AccountTest.java` and `DepositTest.java`. Cover:
   - an initial balance of 0.00 is valid; a negative one, or one with more than 2 decimals, is rejected;
   - `increase` and `decrease`, with `decrease` beyond the balance throwing `InsufficientFundsException`;
   - a deposit amount of 0, a negative amount or 10.005 is rejected.
-- [ ] T054 [P] [US2] `src/test/java/com/challenge/fintual/investors/domain/InvestorTest.java`: a blank name is rejected.
-- [ ] T055 [P] [US2] `src/test/java/com/challenge/fintual/accounts/infrastructure/persistence/InMemoryAccountRepositoryTest.java`. Cover:
+- [X] T054 [P] [US2] `src/test/java/com/challenge/fintual/investors/domain/InvestorTest.java`: a blank name is rejected.
+- [X] T055 [P] [US2] `src/test/java/com/challenge/fintual/accounts/infrastructure/persistence/InMemoryAccountRepositoryTest.java`. Cover:
   - 100 concurrent deposits of 10.00 end at exactly 1000.00 (spec US2 scenario 8);
   - concurrent increases and decreases never lose an update;
   - load returns a copy;
   - timeouts.
-- [ ] T056 [P] [US2] Accounts use-case tests in `src/test/java/com/challenge/fintual/accounts/application/usecases/`: `OpenAccountUseCaseTest` (a second account for the same investor is rejected), `DepositUseCaseTest` (unknown account → `AccountNotFoundException`; record with id, account id, amount and timestamp from a fixed `Clock`; a retry creates a second deposit), `GetBalanceUseCaseTest`, `DecreaseBalanceUseCaseTest` and `IncreaseBalanceUseCaseTest`.
-- [ ] T057 [P] [US2] `src/test/java/com/challenge/fintual/investors/application/usecases/CreateInvestorUseCaseTest.java`: the order is open account → create portfolio → save investor, and the three ids are returned.
-- [ ] T058 [P] [US2] Portfolio Management tests:
+- [X] T056 [P] [US2] Accounts use-case tests in `src/test/java/com/challenge/fintual/accounts/application/usecases/`: `OpenAccountUseCaseTest` (a second account for the same investor is rejected), `DepositUseCaseTest` (unknown account → `AccountNotFoundException`; record with id, account id, amount and timestamp from a fixed `Clock`; a retry creates a second deposit), `GetBalanceUseCaseTest`, `DecreaseBalanceUseCaseTest` and `IncreaseBalanceUseCaseTest`.
+- [X] T057 [P] [US2] `src/test/java/com/challenge/fintual/investors/application/usecases/CreateInvestorUseCaseTest.java`: the order is open account → create portfolio → save investor, and the three ids are returned.
+- [X] T058 [P] [US2] Portfolio Management tests:
   - `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/CreatePortfolioUseCaseTest.java` and `GetPortfolioUseCaseTest.java`: the view returns holdings sorted by ticker and the `GOVT` balance, read under the account lock; an unknown id → `PortfolioNotFoundException`.
   - `src/test/java/com/challenge/fintual/portfoliomanagement/infrastructure/concurrency/ReentrantLockAccountLocksTest.java`: mutual exclusion per account, and independence across accounts.
-- [ ] T059 [P] [US2] Controller slices (`@WebMvcTest`):
+- [X] T059 [P] [US2] Controller slices (`@WebMvcTest`):
   - `src/test/java/com/challenge/fintual/entrypoints/api/investors/InvestorPostControllerTest.java`: 201 with three ids; an `initialBalance` of `1000` shows as `1000.00` in the portfolio view; 400 for a missing name, a negative balance or 10.555.
   - `src/test/java/com/challenge/fintual/entrypoints/api/accounts/DepositPostControllerTest.java`: 201 with id, amount and balance; 400 for 0, a negative amount or 10.555; 10.500 accepted and returned as `amount: 10.50`; 404 for an unknown account.
   - `src/test/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/PortfolioGetControllerTest.java`: 200 and 404.
-- [ ] T060 [P] [US2] E2E: `src/test/resources/features/investors/create_investor.feature`, `src/test/resources/features/accounts/deposits.feature`, and steps in `src/test/java/com/challenge/fintual/e2e/investors/InvestorSteps.java` and `src/test/java/com/challenge/fintual/e2e/accounts/DepositSteps.java`. Cover spec US2 scenarios 1–7 over HTTP.
+- [X] T060 [P] [US2] E2E: `src/test/resources/features/investors/create_investor.feature`, `src/test/resources/features/accounts/deposits.feature`, and steps in `src/test/java/com/challenge/fintual/e2e/investors/InvestorSteps.java` and `src/test/java/com/challenge/fintual/e2e/accounts/DepositSteps.java`. Cover spec US2 scenarios 1–7 over HTTP.
 
 ### Implementation for User Story 2
 
-- [ ] T061 [P] [US2] `src/main/java/com/challenge/fintual/accounts/domain/Account.java` (data-model.md › `Account.id`, `Account.investorId`, `Account.balance`; methods as listed there). The opening balance is stored through `Amounts.normalize`.
-- [ ] T062 [P] [US2] `src/main/java/com/challenge/fintual/accounts/domain/Deposit.java` (data-model.md › `Deposit.id`, `Deposit.accountId`, `Deposit.amount`, `Deposit.timestamp`). The amount is stored through `Amounts.normalize`.
-- [ ] T063 [P] [US2] Accounts exceptions in `src/main/java/com/challenge/fintual/accounts/domain/exceptions/`: `InsufficientFundsException`, `InvalidAmountException`, `AccountAlreadyExistsException` (all `DomainException`) and `AccountNotFoundException` (`NotFoundException`).
-- [ ] T064 [US2] Accounts ports: `src/main/java/com/challenge/fintual/accounts/application/ports/in/` (`OpenAccountPort`, `DepositPort`, `GetBalancePort`, `DecreaseBalancePort`, `IncreaseBalancePort` and their records, as in contracts/ports.md, "Accounts") and `src/main/java/com/challenge/fintual/accounts/application/ports/out/` (`AccountRepository` with an atomic `update(accountId, change)` and `findByInvestorId`; `DepositRepository`). Depends on T061–T063.
-- [ ] T065 [US2] `src/main/java/com/challenge/fintual/accounts/infrastructure/persistence/InMemoryAccountRepository.java` (`ConcurrentHashMap.compute`, stores and returns copies; research R7) and `InMemoryDepositRepository.java`. Depends on T064.
-- [ ] T066 [US2] Accounts use cases in `src/main/java/com/challenge/fintual/accounts/application/usecases/`: `OpenAccountUseCase`, `DepositUseCase` (uses `Clock`; logs an INFO line with deposit id, account id and amount, and each rejection), `GetBalanceUseCase`, `DecreaseBalanceUseCase` and `IncreaseBalanceUseCase` (FR-002, FR-012; research R12). Depends on T064 and T065.
-- [ ] T067 [P] [US2] `src/main/java/com/challenge/fintual/investors/domain/Investor.java` (data-model.md › `Investor.id`, `Investor.name`, `Investor.accountId`, `Investor.portfolioId`) and `src/main/java/com/challenge/fintual/investors/domain/exceptions/InvalidInvestorException.java`.
-- [ ] T068 [P] [US2] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Portfolio.java` (data-model.md › `Portfolio.id`, `Portfolio.accountId`, `Portfolio.holdings`, `Portfolio.targetAllocation`, which stays null until US4; plus `copy()`), `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Holding.java` (data-model.md › `Holding.id`, `Holding.ticker`, `Holding.quantity`) and `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/PortfolioNotFoundException.java`. Javadoc on `Holding` explains the deviation "holdings by ticker" (`.claude/CLAUDE.md`).
-- [ ] T069 [US2] Portfolio Management ports:
+- [X] T061 [P] [US2] `src/main/java/com/challenge/fintual/accounts/domain/Account.java` (data-model.md › `Account.id`, `Account.investorId`, `Account.balance`; methods as listed there). The opening balance is stored through `Amounts.normalize`.
+- [X] T062 [P] [US2] `src/main/java/com/challenge/fintual/accounts/domain/Deposit.java` (data-model.md › `Deposit.id`, `Deposit.accountId`, `Deposit.amount`, `Deposit.timestamp`). The amount is stored through `Amounts.normalize`.
+- [X] T063 [P] [US2] Accounts exceptions in `src/main/java/com/challenge/fintual/accounts/domain/exceptions/`: `InsufficientFundsException`, `InvalidAmountException`, `AccountAlreadyExistsException` (all `DomainException`) and `AccountNotFoundException` (`NotFoundException`).
+- [X] T064 [US2] Accounts ports: `src/main/java/com/challenge/fintual/accounts/application/ports/in/` (`OpenAccountPort`, `DepositPort`, `GetBalancePort`, `DecreaseBalancePort`, `IncreaseBalancePort` and their records, as in contracts/ports.md, "Accounts") and `src/main/java/com/challenge/fintual/accounts/application/ports/out/` (`AccountRepository` with an atomic `update(accountId, change)` and `findByInvestorId`; `DepositRepository`). Depends on T061–T063.
+- [X] T065 [US2] `src/main/java/com/challenge/fintual/accounts/infrastructure/persistence/InMemoryAccountRepository.java` (`ConcurrentHashMap.compute`, stores and returns copies; research R7) and `InMemoryDepositRepository.java`. Depends on T064.
+- [X] T066 [US2] Accounts use cases in `src/main/java/com/challenge/fintual/accounts/application/usecases/`: `OpenAccountUseCase`, `DepositUseCase` (uses `Clock`; logs an INFO line with deposit id, account id and amount, and each rejection), `GetBalanceUseCase`, `DecreaseBalanceUseCase` and `IncreaseBalanceUseCase` (FR-002, FR-012; research R12). Depends on T064 and T065.
+- [X] T067 [P] [US2] `src/main/java/com/challenge/fintual/investors/domain/Investor.java` (data-model.md › `Investor.id`, `Investor.name`, `Investor.accountId`, `Investor.portfolioId`) and `src/main/java/com/challenge/fintual/investors/domain/exceptions/InvalidInvestorException.java`.
+- [X] T068 [P] [US2] `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Portfolio.java` (data-model.md › `Portfolio.id`, `Portfolio.accountId`, `Portfolio.holdings`, `Portfolio.targetAllocation`, which stays null until US4; plus `copy()`), `src/main/java/com/challenge/fintual/portfoliomanagement/domain/Holding.java` (data-model.md › `Holding.id`, `Holding.ticker`, `Holding.quantity`) and `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/PortfolioNotFoundException.java`. Javadoc on `Holding` explains the deviation "holdings by ticker" (`.claude/CLAUDE.md`).
+- [X] T069 [US2] Portfolio Management ports:
   - `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/in/`: `CreatePortfolioPort` and `GetPortfolioPort`, with their records (contracts/ports.md).
   - `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/out/`: `PortfolioRepository`, `AccountLocks` (`withLock(accountId, Supplier<T>)`) and `AccountBalances` (`balanceOf` for now).
   - Depends on T068.
-- [ ] T070 [US2] Portfolio Management adapters:
+- [X] T070 [US2] Portfolio Management adapters:
   - `src/main/java/com/challenge/fintual/portfoliomanagement/infrastructure/persistence/InMemoryPortfolioRepository.java` (stores and returns copies);
   - `src/main/java/com/challenge/fintual/portfoliomanagement/infrastructure/concurrency/ReentrantLockAccountLocks.java`;
   - `src/main/java/com/challenge/fintual/portfoliomanagement/infrastructure/acl/AccountsAccountBalances.java`, which calls `GetBalancePort`.
   - Research R7. Depends on T066 and T069.
-- [ ] T071 [US2] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/CreatePortfolioUseCase.java` and `GetPortfolioUseCase.java` (the view is read under the account lock; FR-003). Depends on T070.
-- [ ] T072 [US2] Investors ports and adapters:
+- [X] T071 [US2] `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/CreatePortfolioUseCase.java` and `GetPortfolioUseCase.java` (the view is read under the account lock; FR-003). Depends on T070.
+- [X] T072 [US2] Investors ports and adapters:
   - `src/main/java/com/challenge/fintual/investors/application/ports/in/CreateInvestorPort.java` with its records;
   - `src/main/java/com/challenge/fintual/investors/application/ports/out/InvestorRepository.java`, `AccountOpener.java` and `PortfolioCreator.java`;
   - `src/main/java/com/challenge/fintual/investors/infrastructure/persistence/InMemoryInvestorRepository.java`;
   - `src/main/java/com/challenge/fintual/investors/infrastructure/acl/AccountsAccountOpener.java` (calls `OpenAccountPort`) and `PortfolioManagementPortfolioCreator.java` (calls `CreatePortfolioPort`).
   - Depends on T066, T067 and T071.
-- [ ] T073 [US2] `src/main/java/com/challenge/fintual/investors/application/usecases/CreateInvestorUseCase.java` (FR-001; orchestration order per data-model.md › Investor). Depends on T072.
-- [ ] T074 [US2] Controllers and DTOs, each with `@Operation`, `@ApiResponse(ProblemDetail)` and `@Schema` examples (`api.md`; contracts/openapi.yaml):
+- [X] T073 [US2] `src/main/java/com/challenge/fintual/investors/application/usecases/CreateInvestorUseCase.java` (FR-001; orchestration order per data-model.md › Investor). Depends on T072.
+- [X] T074 [US2] Controllers and DTOs, each with `@Operation`, `@ApiResponse(ProblemDetail)` and `@Schema` examples (`api.md`; contracts/openapi.yaml):
   - `src/main/java/com/challenge/fintual/entrypoints/api/investors/InvestorPostController.java`, with `dto/CreateInvestorRequest.java` and `dto/InvestorResponse.java`;
   - `src/main/java/com/challenge/fintual/entrypoints/api/accounts/DepositPostController.java`, with `dto/DepositRequest.java` and `dto/DepositResponse.java`;
   - `src/main/java/com/challenge/fintual/entrypoints/api/portfoliomanagement/PortfolioGetController.java`, with `dto/PortfolioResponse.java`.
