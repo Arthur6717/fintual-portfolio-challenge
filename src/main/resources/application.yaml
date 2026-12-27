@@ -12,6 +12,10 @@ spring:
         path-segment: 1             # segments: api = 0, v1 = 1
       supported: 1
 
+# OpenAPI docs and Swagger UI (/swagger-ui.html). Technical key, not a business value.
+springdoc:
+  default-produces-media-type: application/json   # responses documented as JSON, errors as application/problem+json
+
 # Business rules and simulation parameters (NFR-009). Invalid values fail at startup
 # (specs/001-portfolio-service-baseline/contracts/configuration.md).
 portfolio:
