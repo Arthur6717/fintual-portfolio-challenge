@@ -7,6 +7,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.AutoConfigurationExcludeFilter;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.boot.context.TypeExcludeFilter;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +20,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @SpringBootApplication
+// Registers every @ConfigurationProperties record (validated in its constructor, research R10).
+@ConfigurationPropertiesScan
 @ComponentScan(
         basePackages = {"com.challenge.fintual"},
         includeFilters = @ComponentScan.Filter(
