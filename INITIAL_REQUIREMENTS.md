@@ -137,6 +137,12 @@ Current prices change on every request (FR-006), so a rebalance obtains each tic
 - There are no withdrawals: the balance only decreases through buys (FR-002).
 - Idempotency is out of scope: a retried request creates a second deposit.
 
+### FR-013: Investor listing
+- The API lists every investor, both the ones created through the API (FR-001) and the ones seeded at startup (NFR-008), so their ids can be used in the other endpoints.
+- Each item returns the investor id, name, account id and portfolio id. No balances, holdings or prices: the balance and holdings come from the portfolio view (FR-003), and prices are not exposed by this endpoint.
+- The list is ordered by investor name, then by id. With no investors it is empty (200, never 404).
+- Pagination and filters are out of scope (the startup data is small).
+
 
 ## Non-Functional Requirements
 
@@ -230,3 +236,4 @@ Current prices change on every request (FR-006), so a rebalance obtains each tic
 ### NFR-011: Security
 - **Authentication** (verifying who the caller is) and **authorization** (verifying what the caller may access, e.g. only their own portfolio) are **out of scope**.
 - All endpoints are therefore public, and identifiers received in requests (investor, account, portfolio) are trusted as given.
+- This includes the investor listing (FR-013): any caller sees every investor's name and ids. With authorization in scope, it would be restricted or removed.
