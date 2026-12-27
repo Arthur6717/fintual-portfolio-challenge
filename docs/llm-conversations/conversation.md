@@ -1660,3 +1660,43 @@ The IDE also gives the session its own ID, `lhsyd7fhk6n6` (`AIR_SESSION_ID`).
 - `src/test/java/com/challenge/fintual/portfoliomanagement/domain/TargetAllocationTest.java`: T088: allocation rules (sum of 100.00, positive weights with two decimals, no `GOVT`, no duplicates, non-empty)
 - `src/test/java/com/challenge/fintual/portfoliomanagement/domain/RebalanceCalculatorTest.java`: T089: every FR-007 step, edge case and threshold
 - `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/RebalancePerformanceTest.java`: T094: SC-002 cold and warm limits with the real Market Data adapters
+
+---
+
+<!-- session: 2eddd940-6484-48aa-b6c1-1fb38848e564 turn: 1 -->
+## 2026-12-27 · Implement Phase 7 (startup data seeding)
+
+### Local commands
+
+- `/clear`: (no output)
+
+### Prompt
+
+````text
+/speckit-implement Implement only Phase 7 from tasks. Stop after them*
+````
+
+### Reply (summary)
+
+- Implemented Phase 7 only (T103–T109, startup data seeding) and stopped there; all seven tasks marked `[X]` in `tasks.md`, nothing committed.
+- `./mvnw verify` passes: 527 unit and ArchUnit tests, 51 e2e scenarios (3 new for seeding) and the 80% coverage check.
+- Added `SeedHoldingsPort`/`SeedHoldingsCommand`/`SeedHoldingsUseCase` and `InsufficientUnitsException`: under the account lock, each holding's units are reserved all or nothing, then added and saved; on a failed reservation, units already reserved are returned. No access to price or balance ports.
+- Added `SeedingProperties` (validated at startup) and `StartupDataSeeder`: reads the catalog, checks feasibility (`investors × units-per-holding.max ≤ max-units-per-stock`, `holdings-per-investor.max + 1 ≤` catalog size), draws everything from the seeding random stream, then creates investor → seeds holdings → sets allocation (equal weights, remainder on the not-held ticker); logs per investor and a summary.
+- Tests: unit tests for the use case, the settings and the seeder; `seeding.feature` + `SeedingSteps` cover spec US5 scenarios 1, 2, 3 and 5.
+- Deviations: a test-only `AvailabilityAfterSeeding` records units right after seeding for the exact units check; the catalog-size rule is checked by the seeder (tested in `StartupDataSeederTest`); "before any port is called" means before any create/seed/set-allocation call.
+- Notes: the mutating seeding scenario must stay last (file order); `SeedingProperties` counts toward coverage (JaCoCo excludes only `infrastructure/config/*Properties`); no `.specify/extensions.yml`, so no hooks ran.
+
+**Files edited**
+
+- `src/test/java/com/challenge/fintual/portfoliomanagement/application/usecases/SeedHoldingsUseCaseTest.java`: T103: all-or-nothing reservations, account lock, rollback on failure, no price or balance ports
+- `src/test/java/com/challenge/fintual/entrypoints/jobs/config/SeedingPropertiesTest.java`: T104: every invalid seeding value fails at startup
+- `src/test/java/com/challenge/fintual/entrypoints/jobs/StartupDataSeederTest.java`: T105: counts, ranges, weights, call order, repeatability with a seed and feasibility failures
+- `src/test/java/com/challenge/fintual/e2e/seeding/AvailabilityAfterSeeding.java`: T106: test-only snapshot of units right after seeding
+- `src/test/java/com/challenge/fintual/e2e/seeding/SeedingSteps.java`: T106: seeding e2e steps over HTTP and the seeded data
+- `src/test/resources/features/seeding/seeding.feature`: T106: spec US5 scenarios 1, 2, 3 and 5
+- `src/main/java/com/challenge/fintual/portfoliomanagement/domain/exceptions/InsufficientUnitsException.java`: T107: seeding reservation failure
+- `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/in/SeedHoldingsCommand.java`: T107: ordered holdings per portfolio
+- `src/main/java/com/challenge/fintual/portfoliomanagement/application/ports/in/SeedHoldingsPort.java`: T107: seeding-only inbound port
+- `src/main/java/com/challenge/fintual/portfoliomanagement/application/usecases/SeedHoldingsUseCase.java`: T107: reserves and assigns holdings under the account lock
+- `src/main/java/com/challenge/fintual/entrypoints/jobs/config/SeedingProperties.java`: T108: validated `seeding.*` settings
+- `src/main/java/com/challenge/fintual/entrypoints/jobs/StartupDataSeeder.java`: T109: startup runner implementing research R11
