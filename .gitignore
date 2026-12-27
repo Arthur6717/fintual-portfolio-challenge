@@ -34,3 +34,7 @@ build/
 
 ### Others ###
 .DS_Store
+### Build and local files ###
+*.class
+*.log
+.env*
