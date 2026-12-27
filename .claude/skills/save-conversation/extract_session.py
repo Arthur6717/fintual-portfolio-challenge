@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
 """Extract the turns of the current Claude Code session for /save-conversation.
 
-Usage: extract_session.py [SESSION_ID]
+Usage: extract_session.py [SESSION_ID] [--log LOG_PATH] [--limit N]
 
 Reads the session transcript (~/.claude/projects/<project>/<session>.jsonl) and
 prints one JSON object with the session id and its turns. Each turn holds the
 user's prompt (verbatim), the local commands run before it, the questions Claude
 asked with the user's answers, Claude's final reply and the files Claude edited.
-The /save-conversation run itself is left out.
+The /save-conversation run itself is left out, and so is the automatic summary
+written when a session is compacted.
+
+SESSION_ID may belong to a session started from another folder (e.g. a design
+session): it is looked up in this project's transcript folder first, then in
+every project folder.
+
+--log drops the turns of this session already logged in LOG_PATH, and --limit
+returns at most N of the remaining turns, so a long session can be saved in
+batches. `remaining` in the output says how many turns are still left after them.
 """
+import argparse
 import glob
 import json
 import os
@@ -19,6 +29,7 @@ from datetime import datetime
 
 SAVE_COMMAND = "/save-conversation"
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+MAX_REPLY_LINES = 10  # longer replies are summarized in the log
 
 
 def project_root():
@@ -40,6 +51,11 @@ def find_transcript(folder, session_id):
         path = os.path.join(folder, session_id + ".jsonl")
         if os.path.isfile(path):
             return path
+        # A session started from another folder lives in that folder's transcripts.
+        matches = glob.glob(os.path.join(os.path.dirname(folder), "*", session_id + ".jsonl"))
+        if matches:
+            return matches[0]
+        sys.exit("No transcript found for session %s." % session_id)
     marker = "<command-name>%s</command-name>" % SAVE_COMMAND
     for path in sorted(glob.glob(os.path.join(folder, "*.jsonl")),
                        key=os.path.getmtime, reverse=True):
@@ -112,9 +128,23 @@ def active_branch(path):
     return [entries[u] for u in order if u in kept]
 
 
+def logged_turns(log_path, session):
+    """Turn numbers of this session already written to the log."""
+    if not log_path or not os.path.isfile(log_path):
+        return set()
+    with open(log_path, encoding="utf-8") as f:
+        return {int(n) for n in re.findall(
+            r"<!-- session: %s turn: (\d+) -->" % re.escape(session), f.read())}
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("session_id", nargs="?", default="")
+    parser.add_argument("--log", default="")
+    parser.add_argument("--limit", type=int, default=0)
+    opts = parser.parse_args()
     root = project_root()
-    path = find_transcript(transcript_dir(root), sys.argv[1] if len(sys.argv) > 1 else "")
+    path = find_transcript(transcript_dir(root), opts.session_id)
     turns, commands, current, in_save = [], [], None, False
     questions, edits = {}, {}
 
@@ -131,7 +161,7 @@ def main():
         current["reply_lines"] = len(reply.splitlines())
         current["reply_has_code"] = bool(re.search(r"^\s*(```|~~~)", reply, re.M))
         current["reply_has_table"] = bool(re.search(r"^\s*\|.*\|\s*$", reply, re.M))
-        current["long"] = (current["reply_lines"] > 15 or current["reply_has_code"]
+        current["long"] = (current["reply_lines"] > MAX_REPLY_LINES or current["reply_has_code"]
                            or current["reply_has_table"])
         current["prompt_fence"] = fence_for(current["prompt"])
         current["reply_fence"] = fence_for(reply)
@@ -161,7 +191,7 @@ def main():
                                               if inside else target)
             continue
 
-        if entry.get("isMeta"):
+        if entry.get("isMeta") or entry.get("isCompactSummary"):
             continue
         if isinstance(content, list):
             texts = []
@@ -229,7 +259,14 @@ def main():
     for number, turn in enumerate(turns, 1):
         turn["turn"] = number
     session = os.path.splitext(os.path.basename(path))[0]
-    json.dump({"session_id": session, "transcript": path, "turns": turns},
+    done = logged_turns(opts.log, session)
+    turns = [t for t in turns if t["turn"] not in done]
+    remaining = 0
+    if opts.limit > 0 and len(turns) > opts.limit:
+        remaining = len(turns) - opts.limit
+        turns = turns[:opts.limit]
+    json.dump({"session_id": session, "transcript": path, "turns": turns,
+               "remaining": remaining},
               sys.stdout, ensure_ascii=False, indent=2)
 
 

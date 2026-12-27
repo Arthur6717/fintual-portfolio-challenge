@@ -1,6 +1,7 @@
 ---
 name: save-conversation
-description: Append the current Claude Code session to docs/llm-conversations/conversation.md. Run only when the user types /save-conversation, at the end of a session.
+description: Append the current Claude Code session (or another session given by its id) to docs/llm-conversations/conversation.md. Run only when the user types /save-conversation, at the end of a session.
+argument-hint: "[session-id]"
 disable-model-invocation: true
 ---
 
@@ -10,13 +11,18 @@ Append this session to `docs/llm-conversations/conversation.md`. Existing conten
 
 ## 1. Extract the session
 
-From the project root, run:
+Which session to save:
+
+- By default, this session: `${CLAUDE_SESSION_ID}`.
+- If the user typed a session id after the command (`$ARGUMENTS`), that session instead. It can be a session started from another folder, such as a design session; the script finds it in any project's transcripts.
+
+From the project root, run, with `<id>` being the session chosen above:
 
 ```bash
-python3 -I .claude/skills/save-conversation/extract_session.py ${CLAUDE_SESSION_ID}
+python3 -I .claude/skills/save-conversation/extract_session.py <id> --log docs/llm-conversations/conversation.md --limit 20
 ```
 
-The script reads this session's transcript and prints JSON: `session_id` and a list of `turns`. Each turn has:
+The script reads the session's transcript and prints JSON: `session_id`, `remaining` and a list of `turns`. It already leaves out the turns of that session that are in the log, and returns at most 20 of the rest; `remaining` says how many are still left after them. Each turn has:
 
 - `turn`: its number in the session, from 1
 - `date`: the local date of the prompt (YYYY-MM-DD)
@@ -24,15 +30,15 @@ The script reads this session's transcript and prints JSON: `session_id` and a l
 - `commands_before` / `commands_after`: local commands (such as `/effort`) run before this prompt, or after the last one, each with its `output`
 - `clarifications`: questions Claude asked (with their options) and the user's `answers`
 - `reply`: Claude's final answer to the prompt
-- `long`: true when the reply is over 15 lines or contains a code block or a table
+- `long`: true when the reply is over 10 lines or contains a code block or a table
 - `edited_files`: files Claude edited or created in that turn
 - `prompt_fence` / `reply_fence`: the backtick fence to wrap each text in
 
-The `/save-conversation` run itself is not included. If the script fails, stop and tell the user. Never rebuild the log from memory.
+The `/save-conversation` run itself is not included, nor is the automatic summary written when a session is compacted. If the script fails, stop and tell the user. Never rebuild the log from memory.
 
 ## 2. Work out what is new
 
-Read the log. Each entry starts with a marker like `<!-- session: <session_id> turn: <n> -->`. Skip every turn of this session whose number is already logged. If nothing is new, say so and stop.
+Each log entry starts with a marker like `<!-- session: <session_id> turn: <n> -->`, and the script uses it to skip what is already logged. If `turns` is empty, say that nothing is new and stop.
 
 ## 3. Write each new turn
 
@@ -85,7 +91,7 @@ Rules for each part:
 - **Clarification**: only if the turn has questions. Repeat the block for each question. Copy the questions, options and answers as they are, including free-text answers.
 - **Reply**:
   - If `long` is false, copy the reply verbatim inside the fence.
-  - If `long` is true, use the heading `### Reply (summary)` instead, followed by a summary of 2 to 5 sentences or bullets in the prompt's language: what Claude did, found or decided. Don't add anything that isn't in the reply. Then add:
+  - If `long` is true, use the heading `### Reply (summary)` instead, followed by a summary of at most 10 lines (sentences or bullets) in the prompt's language: what Claude did, found or decided. Don't add anything that isn't in the reply. Then add:
 
     ```markdown
     **Files edited**
@@ -95,6 +101,7 @@ Rules for each part:
 
   - Whether the reply is long or short, add **Files edited** whenever `edited_files` has any.
   - If `reply` is empty (an interrupted turn), write `_(No reply: the turn was interrupted.)_`.
+- **Escaping**: Markdown renders raw HTML, so text like `<title>` outside a fence is read as an HTML tag and can hide the rest of the file. In everything written outside the fences (titles, local commands, clarification questions, options and answers, summaries and the Files edited list), write `<` as `&lt;` and `>` as `&gt;`, except inside inline code (`` `...` ``), which already shows them as typed. Text inside the prompt and reply fences stays verbatim. The `<!-- session: ... -->` marker is the only raw HTML allowed.
 
 ## 4. Append
 
@@ -102,4 +109,8 @@ Write the new entries to a temporary file in the scratchpad, then append it with
 
 Before appending, check the prompts for anything that looks like a secret (an API key, token or password). If there is one, ask the user whether to log it as typed or with that part replaced by `[redacted]`.
 
-Don't commit. Finish with one line: how many turns were appended, and the log's path.
+## 5. Repeat until done
+
+If `remaining` was greater than 0, run step 1 again with the same id: the turns just appended are now skipped, so the next batch follows. Repeat steps 1 to 4 until `remaining` is 0.
+
+Don't commit. Finish with one line: the session saved, how many turns were appended, and the log's path.
