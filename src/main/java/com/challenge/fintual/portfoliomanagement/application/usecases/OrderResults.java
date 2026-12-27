@@ -8,7 +8,8 @@ import com.challenge.fintual.portfoliomanagement.domain.Order;
 
 /**
  * Maps a domain {@link Order} to the {@link OrderResult} of the inbound ports, which never expose domain
- * entities (architecture.md, "Dependencies"). Shared by the buy and sell use cases.
+ * entities (architecture.md, "Dependencies"). Shared by the buy and sell use cases, whose results carry the
+ * order's status, quantities, price and truncated amount (FR-004, FR-005).
  */
 final class OrderResults {
 
