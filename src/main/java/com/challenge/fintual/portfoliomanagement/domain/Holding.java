@@ -48,6 +48,14 @@ public final class Holding {
         return new Holding(UUID.randomUUID(), ticker, quantity);
     }
 
+    /** The same holding (same id) with another quantity, for buys and sells (FR-003). */
+    Holding withQuantity(long newQuantity) {
+        if (newQuantity <= 0) {
+            throw new IllegalArgumentException("A holding's quantity must be positive: " + newQuantity);
+        }
+        return new Holding(id, ticker, newQuantity);
+    }
+
     public UUID id() {
         return id;
     }
