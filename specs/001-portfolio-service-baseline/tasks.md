@@ -57,32 +57,32 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 **⚠️ CRITICAL**: no user story work can begin until this phase is complete.
 
-- [ ] T007 [P] Write `src/test/java/com/challenge/fintual/shared/domain/AmountsTest.java`. Cover:
+- [X] T007 [P] Write `src/test/java/com/challenge/fintual/shared/domain/AmountsTest.java`. Cover:
   - truncation, never rounding (e.g. 1.999 → 1.99, -1.999 → -1.99);
   - `divide` keeping 10 decimals DOWN (100 / 3), and throwing on a zero divisor;
   - `wholeSharesDown` and `wholeSharesUp` at exact integers and just above them;
   - `hasAtMostTwoDecimals` (10.50 and 10.500 true, 10.555 false), per research R9;
   - `normalize(1000)` → 1000.00 and `normalize(10.500)` → 10.50 (SC-005).
-- [ ] T008 [P] Implement `src/main/java/com/challenge/fintual/shared/domain/Amounts.java`, including `normalize` (data-model.md › "Top-level shared/domain"; FR-005; `domain.md`). Depends on nothing; T007 must fail first.
-- [ ] T009 [P] Create `src/main/java/com/challenge/fintual/shared/domain/Tickers.java` with the `GOVT` constant (FR-004, FR-007).
-- [ ] T010 [P] Create `src/main/java/com/challenge/fintual/shared/domain/exceptions/DomainException.java` (abstract, unchecked) and `NotFoundException.java` (unchecked, **not** a `DomainException`), per research R9.
-- [ ] T011 [P] Implement `src/main/java/com/challenge/fintual/shared/infrastructure/config/SimulationProperties.java`: a `@ConfigurationProperties("simulation")` record with a nullable `randomSeed`, and `randomFor(String purpose)`, which returns an independent `java.util.Random` per purpose (seeded when the seed is set, unseeded otherwise) (research R10). Test it in `src/test/java/com/challenge/fintual/shared/infrastructure/config/SimulationPropertiesTest.java`: the same seed and purpose give the same sequence; different purposes give different sequences.
-- [ ] T012 [P] Create `src/main/java/com/challenge/fintual/shared/infrastructure/config/ClockConfig.java`, exposing a `java.time.Clock` bean (`Clock.systemUTC()`) for deposit timestamps and the history span.
-- [ ] T013 Add `@ConfigurationPropertiesScan` to `src/main/java/com/challenge/fintual/FintualApplicationStarter.java`. Keep the existing `@ComponentScan` filters unchanged (`.claude/CLAUDE.md`, "Custom stereotypes").
-- [ ] T014 [P] Write `src/test/java/com/challenge/fintual/entrypoints/api/RequestChecksTest.java`. Cover:
+- [X] T008 [P] Implement `src/main/java/com/challenge/fintual/shared/domain/Amounts.java`, including `normalize` (data-model.md › "Top-level shared/domain"; FR-005; `domain.md`). Depends on nothing; T007 must fail first.
+- [X] T009 [P] Create `src/main/java/com/challenge/fintual/shared/domain/Tickers.java` with the `GOVT` constant (FR-004, FR-007).
+- [X] T010 [P] Create `src/main/java/com/challenge/fintual/shared/domain/exceptions/DomainException.java` (abstract, unchecked) and `NotFoundException.java` (unchecked, **not** a `DomainException`), per research R9.
+- [X] T011 [P] Implement `src/main/java/com/challenge/fintual/shared/infrastructure/config/SimulationProperties.java`: a `@ConfigurationProperties("simulation")` record with a nullable `randomSeed`, and `randomFor(String purpose)`, which returns an independent `java.util.Random` per purpose (seeded when the seed is set, unseeded otherwise) (research R10). Test it in `src/test/java/com/challenge/fintual/shared/infrastructure/config/SimulationPropertiesTest.java`: the same seed and purpose give the same sequence; different purposes give different sequences.
+- [X] T012 [P] Create `src/main/java/com/challenge/fintual/shared/infrastructure/config/ClockConfig.java`, exposing a `java.time.Clock` bean (`Clock.systemUTC()`) for deposit timestamps and the history span.
+- [X] T013 Add `@ConfigurationPropertiesScan` to `src/main/java/com/challenge/fintual/FintualApplicationStarter.java`. Keep the existing `@ComponentScan` filters unchanged (`.claude/CLAUDE.md`, "Custom stereotypes").
+- [X] T014 [P] Write `src/test/java/com/challenge/fintual/entrypoints/api/RequestChecksTest.java`. Cover:
   - required fields;
   - positive whole quantities;
   - known enum values;
   - amounts > 0 (deposits) and ≥ 0 (initial balance), with at most 2 decimals and never truncated (research R9).
-- [ ] T015 [P] Implement `src/main/java/com/challenge/fintual/entrypoints/api/InvalidRequestException.java` and `src/main/java/com/challenge/fintual/entrypoints/api/RequestChecks.java`, the hand-written input checks from `api.md` that throw `InvalidRequestException`. T014 must fail first.
-- [ ] T016 Implement `src/main/java/com/challenge/fintual/entrypoints/api/ApiExceptionHandler.java`, a `@RestControllerAdvice` returning `ProblemDetail`:
+- [X] T015 [P] Implement `src/main/java/com/challenge/fintual/entrypoints/api/InvalidRequestException.java` and `src/main/java/com/challenge/fintual/entrypoints/api/RequestChecks.java`, the hand-written input checks from `api.md` that throw `InvalidRequestException`. T014 must fail first.
+- [X] T016 Implement `src/main/java/com/challenge/fintual/entrypoints/api/ApiExceptionHandler.java`, a `@RestControllerAdvice` returning `ProblemDetail`:
   - `InvalidRequestException`, unreadable JSON, a missing body and an unsupported API version → 400;
   - `NotFoundException` → 404;
   - `DomainException` → 422;
   - anything else → 500, with no stack trace (research R9).
   - Test it in `src/test/java/com/challenge/fintual/entrypoints/api/ApiExceptionHandlerTest.java` with `@WebMvcTest` and a test-only controller that throws each kind.
-- [ ] T017 Verify API versioning: a `@WebMvcTest` in `src/test/java/com/challenge/fintual/entrypoints/api/ApiVersioningTest.java`, using a test controller mapped `/api/{version}/ping` with `version = "1"`, checks that `/api/v1/ping` resolves and `/api/v2/ping` returns 400. Add `src/main/java/com/challenge/fintual/shared/infrastructure/web/ApiVersioningConfig.java` only if the `v` prefix is not accepted by default (research R1).
-- [ ] T018 [P] Write `src/test/java/com/challenge/fintual/architecture/ArchitectureTest.java` with every rule in `testing.md` "ArchUnit". Every rule imports production classes only (`ImportOption.DoNotIncludeTests`):
+- [X] T017 Verify API versioning: a `@WebMvcTest` in `src/test/java/com/challenge/fintual/entrypoints/api/ApiVersioningTest.java`, using a test controller mapped `/api/{version}/ping` with `version = "1"`, checks that `/api/v1/ping` resolves and `/api/v2/ping` returns 400. Add `src/main/java/com/challenge/fintual/shared/infrastructure/web/ApiVersioningConfig.java` only if the `v` prefix is not accepted by default (research R1).
+- [X] T018 [P] Write `src/test/java/com/challenge/fintual/architecture/ArchitectureTest.java` with every rule in `testing.md` "ArchUnit". Every rule imports production classes only (`ImportOption.DoNotIncludeTests`):
   - no Spring or infrastructure in `domain`;
   - no infrastructure, entrypoints or Spring in `application` (SLF4J allowed, research R12);
   - entrypoints depend only on `ports/in`;
@@ -104,78 +104,78 @@ description: "Task list for the Portfolio Management Service Baseline"
 
 ### Tests for User Story 1 ⚠️ (write first, must fail)
 
-- [ ] T019 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/domain/StockAvailabilityTest.java`. Cover:
+- [X] T019 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/domain/StockAvailabilityTest.java`. Cover:
   - `reserveAllOrNothing` (enough units, short of units);
   - `reserveUpTo` (partial, 0 available);
   - `release` up to `maxUnits`;
   - `release` beyond `maxUnits` throws.
-- [ ] T020 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/domain/PriceHistoryTest.java` and `CurrentPriceTest.java`. Cover:
+- [X] T020 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/domain/PriceHistoryTest.java` and `CurrentPriceTest.java`. Cover:
   - `lastClose()` returns the last entry, and `Optional.empty()` for an empty history;
   - current price = truncated last close × (100 + v) / 100, at v = -90.00, -20.00, 0.00 and +90.00 with a last close of 100.00, and staying positive with the minimum close of 1.00.
-- [ ] T021 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/RandomPriceVariationSourceTest.java`, with a fixed seed. Cover:
+- [X] T021 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/RandomPriceVariationSourceTest.java`, with a fixed seed. Cover:
   - the open and closed band limits of research R4 (exactly -20.00 falls in the down 13–20 band; 0.00 only in the first down band);
   - over 10,000 samples, each band's frequency is within ±2 points of its probability (SC-008);
   - no value beyond ±90.00.
-- [ ] T022 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/PriceHistoryGeneratorTest.java`. Cover:
+- [X] T022 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/PriceHistoryGeneratorTest.java`. Cover:
   - one close per calendar day for 3 months ending the day before a fixed `Clock`;
   - the first close lies within `starting-price`;
   - consecutive closes stay within `daily-variation-percent`, and none falls below `min-close` (force it with a low starting price);
   - the same seed gives an identical history;
   - the JSON written matches the research R2 format.
-- [ ] T023 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/LruPriceHistoryCacheTest.java`. Cover:
+- [X] T023 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/LruPriceHistoryCacheTest.java`. Cover:
   - hit, miss, and eviction at capacity + 1 (exactly one ticker evicted);
   - access order refreshed by a read;
   - 50 concurrent `get`s of one uncached ticker cause exactly one load (SC-003);
   - different tickers load in parallel;
   - a failed load is not cached and the next call retries it;
   - every concurrent test has a timeout (NFR-010; `testing.md`).
-- [ ] T024 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/JsonFilePriceHistorySourceTest.java`. Cover:
+- [X] T024 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/JsonFilePriceHistorySourceTest.java`. Cover:
   - it parses the file once;
   - each read calls `LatencySimulator` (stubbed);
   - a ticker missing from the file yields an empty history;
   - `generate: false` with a missing file fails.
-- [ ] T025 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/SimulatedCurrentPriceProviderTest.java`. Cover:
+- [X] T025 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/SimulatedCurrentPriceProviderTest.java`. Cover:
   - a cold ticker costs about max(history, price) latency, not their sum (research R5);
   - 10 cold tickers with stubbed latencies `{min: 50, max: 200}` ms (both price and history) finish in ≤ 200 ms × 1.2 (SC-001);
   - two calls for the same ticker draw two variations and pay the price latency twice, so current prices are never cached (spec US1 scenario 7);
   - a ticker without history throws `PriceUnavailableException` (FR-006).
-- [ ] T026 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/CachedLastClosePriceProviderTest.java`. Cover: one call returns several tickers, a ticker without history is omitted (FR-009), and reads go through the cache.
-- [ ] T027 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/persistence/InMemoryStockAvailabilityRepositoryTest.java`. Cover:
+- [X] T026 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/pricing/CachedLastClosePriceProviderTest.java`. Cover: one call returns several tickers, a ticker without history is omitted (FR-009), and reads go through the cache.
+- [X] T027 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/persistence/InMemoryStockAvailabilityRepositoryTest.java`. Cover:
   - concurrent all-or-nothing and up-to reservations of one ticker that together exceed its units never reserve more than available;
   - reserve and return keep `0 ≤ available ≤ max`;
   - timeouts on the concurrent tests (FR-010, NFR-003).
-- [ ] T028 [P] [US1] Use-case tests under `src/test/java/com/challenge/fintual/marketdata/application/usecases/`, with Mockito-mocked outbound ports: `GetCurrentPricesUseCaseTest`, `GetLastClosePricesUseCaseTest`, `ReserveUnitsUseCaseTest`, `ReturnUnitsUseCaseTest`, `GetStockAvailabilityUseCaseTest`, `FindStocksUseCaseTest` and `ListStocksUseCaseTest`. Each covers an unknown ticker → `UnknownStockException`, and `GOVT` → unknown.
-- [ ] T029 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/config/MarketDataPropertiesTest.java`. Use `ApplicationContextRunner` so every invalid value in contracts/configuration.md (market-data rows) fails at binding, and the defaults bind (NFR-009; spec US1 scenario 12).
-- [ ] T030 [P] [US1] `src/test/java/com/challenge/fintual/e2e/marketdata/FixedPriceVariationSource.java` (a `@Primary` test bean whose variations Given steps set, falling back to 0.00) and its registration through a `@TestConfiguration` imported by `CucumberSpringConfiguration` (`testing.md`, "Predictable e2e").
-- [ ] T031 [US1] `src/test/resources/features/marketdata/market_data.feature` and `src/test/java/com/challenge/fintual/e2e/marketdata/MarketDataSteps.java`. The steps call the Market Data inbound ports from the Spring context (research R13). Cover spec US1 scenarios 1, 3, 6 and 10: the catalog has no `GOVT`; multi-ticker current prices with fixed variations; last closes from the e2e JSON; reserve and return units. Depends on T006 and T030.
+- [X] T028 [P] [US1] Use-case tests under `src/test/java/com/challenge/fintual/marketdata/application/usecases/`, with Mockito-mocked outbound ports: `GetCurrentPricesUseCaseTest`, `GetLastClosePricesUseCaseTest`, `ReserveUnitsUseCaseTest`, `ReturnUnitsUseCaseTest`, `GetStockAvailabilityUseCaseTest`, `FindStocksUseCaseTest` and `ListStocksUseCaseTest`. Each covers an unknown ticker → `UnknownStockException`, and `GOVT` → unknown.
+- [X] T029 [P] [US1] `src/test/java/com/challenge/fintual/marketdata/infrastructure/config/MarketDataPropertiesTest.java`. Use `ApplicationContextRunner` so every invalid value in contracts/configuration.md (market-data rows) fails at binding, and the defaults bind (NFR-009; spec US1 scenario 12).
+- [X] T030 [P] [US1] `src/test/java/com/challenge/fintual/e2e/marketdata/FixedPriceVariationSource.java` (a `@Primary` test bean whose variations Given steps set, falling back to 0.00) and its registration through a `@TestConfiguration` imported by `CucumberSpringConfiguration` (`testing.md`, "Predictable e2e").
+- [X] T031 [US1] `src/test/resources/features/marketdata/market_data.feature` and `src/test/java/com/challenge/fintual/e2e/marketdata/MarketDataSteps.java`. The steps call the Market Data inbound ports from the Spring context (research R13). Cover spec US1 scenarios 1, 3, 6 and 10: the catalog has no `GOVT`; multi-ticker current prices with fixed variations; last closes from the e2e JSON; reserve and return units. Depends on T006 and T030.
 
 ### Implementation for User Story 1
 
-- [ ] T032 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/Stock.java` (data-model.md › `Stock.id`, `Stock.ticker`).
-- [ ] T033 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/StockAvailability.java` (data-model.md › `StockAvailability.id`, `StockAvailability.ticker`, `StockAvailability.maxUnits`, `StockAvailability.availableUnits`; methods as listed there).
-- [ ] T034 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/PriceHistory.java` and `DailyClose.java` (data-model.md › `PriceHistory.id`, `PriceHistory.ticker`, `PriceHistory.closes`, `DailyClose.date`, `DailyClose.close`).
-- [ ] T035 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/VariationBand.java` and `CurrentPrice.java` (data-model.md › `VariationBand.maxPercent`, `VariationBand.probability`; FR-006).
-- [ ] T036 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/exceptions/UnknownStockException.java` and `PriceUnavailableException.java`, both extending `DomainException` (FR-006; research R14).
-- [ ] T037 [US1] Outbound ports in `src/main/java/com/challenge/fintual/marketdata/application/ports/out/`: `StockCatalogRepository`, `StockAvailabilityRepository` (with `update(ticker, Function<StockAvailability, T>)`, atomic), `CurrentPriceProvider`, `LastClosePriceProvider`, `PriceVariationSource` and `PriceHistorySource` (plan.md; research R5–R7). Depends on T032–T035.
-- [ ] T038 [US1] Inbound ports and records in `src/main/java/com/challenge/fintual/marketdata/application/ports/in/`: `GetCurrentPricesPort`, `GetLastClosePricesPort`, `ReserveUnitsPort`, `ReturnUnitsPort`, `GetStockAvailabilityPort`, `FindStocksPort`, `ListStocksPort`, with their Query/Command/result records exactly as in contracts/ports.md, "Market Data".
-- [ ] T039 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/config/MarketDataProperties.java`: a `@ConfigurationProperties("market-data")` record (with nested records) validated in compact constructors, per the market-data rows of contracts/configuration.md (research R10). T029 must fail first.
-- [ ] T040 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/persistence/ClasspathStockCatalogRepository.java`: loads `marketdata/nasdaq-100.txt` once and offers lookup by ticker and a sorted list.
-- [ ] T041 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/persistence/InMemoryStockAvailabilityRepository.java`: one `StockAvailability` per catalog ticker at `max-units-per-stock`, and `update` via `ConcurrentHashMap.compute`, whose lambda never calls out (research R7). Depends on T039 and T040.
-- [ ] T042 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/LatencySimulator.java`: sleeps a uniform random time in a `{min, max}` range; replaceable in tests.
-- [ ] T043 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/PriceHistoryGenerator.java`: generates the history in catalog order with `SimulationProperties.randomFor("price-history")` and the `Clock`, applying `starting-price`, `daily-variation-percent` and `min-close`, and writes the JSON file (research R2, R3; NFR-002). Depends on T039 and T040.
-- [ ] T044 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/JsonFilePriceHistorySource.java`, which implements `PriceHistorySource`:
+- [X] T032 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/Stock.java` (data-model.md › `Stock.id`, `Stock.ticker`).
+- [X] T033 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/StockAvailability.java` (data-model.md › `StockAvailability.id`, `StockAvailability.ticker`, `StockAvailability.maxUnits`, `StockAvailability.availableUnits`; methods as listed there).
+- [X] T034 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/PriceHistory.java` and `DailyClose.java` (data-model.md › `PriceHistory.id`, `PriceHistory.ticker`, `PriceHistory.closes`, `DailyClose.date`, `DailyClose.close`).
+- [X] T035 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/VariationBand.java` and `CurrentPrice.java` (data-model.md › `VariationBand.maxPercent`, `VariationBand.probability`; FR-006).
+- [X] T036 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/domain/exceptions/UnknownStockException.java` and `PriceUnavailableException.java`, both extending `DomainException` (FR-006; research R14).
+- [X] T037 [US1] Outbound ports in `src/main/java/com/challenge/fintual/marketdata/application/ports/out/`: `StockCatalogRepository`, `StockAvailabilityRepository` (with `update(ticker, Function<StockAvailability, T>)`, atomic), `CurrentPriceProvider`, `LastClosePriceProvider`, `PriceVariationSource` and `PriceHistorySource` (plan.md; research R5–R7). Depends on T032–T035.
+- [X] T038 [US1] Inbound ports and records in `src/main/java/com/challenge/fintual/marketdata/application/ports/in/`: `GetCurrentPricesPort`, `GetLastClosePricesPort`, `ReserveUnitsPort`, `ReturnUnitsPort`, `GetStockAvailabilityPort`, `FindStocksPort`, `ListStocksPort`, with their Query/Command/result records exactly as in contracts/ports.md, "Market Data".
+- [X] T039 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/config/MarketDataProperties.java`: a `@ConfigurationProperties("market-data")` record (with nested records) validated in compact constructors, per the market-data rows of contracts/configuration.md (research R10). T029 must fail first.
+- [X] T040 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/persistence/ClasspathStockCatalogRepository.java`: loads `marketdata/nasdaq-100.txt` once and offers lookup by ticker and a sorted list.
+- [X] T041 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/persistence/InMemoryStockAvailabilityRepository.java`: one `StockAvailability` per catalog ticker at `max-units-per-stock`, and `update` via `ConcurrentHashMap.compute`, whose lambda never calls out (research R7). Depends on T039 and T040.
+- [X] T042 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/LatencySimulator.java`: sleeps a uniform random time in a `{min, max}` range; replaceable in tests.
+- [X] T043 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/PriceHistoryGenerator.java`: generates the history in catalog order with `SimulationProperties.randomFor("price-history")` and the `Clock`, applying `starting-price`, `daily-variation-percent` and `min-close`, and writes the JSON file (research R2, R3; NFR-002). Depends on T039 and T040.
+- [X] T044 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/JsonFilePriceHistorySource.java`, which implements `PriceHistorySource`:
   - generates the file through T043 unless `generate: false`;
   - resolves `file` as a Spring resource;
   - parses it once, lazily, into an immutable map;
   - each read calls `LatencySimulator` (price-history latency), then does an O(1) lookup (research R2).
-- [ ] T045 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/LruPriceHistoryCache.java`: access-ordered `LinkedHashMap` with `removeEldestEntry`, one `ReentrantLock` around every map operation, a future per ticker, the load outside the lock, and a failed future removed (research R6; NFR-010). Depends on T044.
-- [ ] T046 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/MarketDataExecutorConfig.java`: an `ExecutorService` bean from `Executors.newVirtualThreadPerTaskExecutor()`, closed on shutdown (research R5).
-- [ ] T047 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/RandomPriceVariationSource.java`, which implements `PriceVariationSource`: band by probability, then direction 50/50, then a value uniform in hundredths within the band limits, using `SimulationProperties.randomFor("current-price")` (research R4).
-- [ ] T048 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/SimulatedCurrentPriceProvider.java`, which implements `CurrentPriceProvider`. Per ticker on the executor, it combines (`thenCombine`) the current-price latency with `cache.get(ticker)`, then applies `CurrentPrice` with a variation from `PriceVariationSource`. It joins all results; a ticker without history throws `PriceUnavailableException` (FR-006; research R5, R14). Depends on T045–T047.
-- [ ] T049 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/CachedLastClosePriceProvider.java`, which implements `LastClosePriceProvider`: parallel per ticker over the cache, omitting tickers without history (FR-009). Depends on T045 and T046.
-- [ ] T050 [US1] Price use cases in `src/main/java/com/challenge/fintual/marketdata/application/usecases/`: `GetCurrentPricesUseCase` and `GetLastClosePricesUseCase` (`@UseCase`; they reject unknown tickers via `StockCatalogRepository`, then delegate to the providers). Depends on T037 and T038.
-- [ ] T051 [US1] Units and catalog use cases in `src/main/java/com/challenge/fintual/marketdata/application/usecases/`: `ReserveUnitsUseCase` (`ALL_OR_NOTHING` or `UP_TO`), `ReturnUnitsUseCase`, `GetStockAvailabilityUseCase`, `FindStocksUseCase` and `ListStocksUseCase`, which returns `StockList` (FR-010; contracts/ports.md). Javadoc on `ReserveUnitsCommand.mode` records the mapping `ALL_OR_NOTHING` = FILL_OR_KILL and `UP_TO` = IMMEDIATE_OR_CANCEL, so Market Data never sees order types. Depends on T037, T038 and T041.
-- [ ] T052 [US1] Market Data logging: INFO when the history is generated (ticker count, file path), DEBUG on cache miss and eviction, INFO on each reservation and return (ticker, quantity). Add it in T041, T044, T045 and T051 (research R12).
+- [X] T045 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/LruPriceHistoryCache.java`: access-ordered `LinkedHashMap` with `removeEldestEntry`, one `ReentrantLock` around every map operation, a future per ticker, the load outside the lock, and a failed future removed (research R6; NFR-010). Depends on T044.
+- [X] T046 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/MarketDataExecutorConfig.java`: an `ExecutorService` bean from `Executors.newVirtualThreadPerTaskExecutor()`, closed on shutdown (research R5).
+- [X] T047 [P] [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/RandomPriceVariationSource.java`, which implements `PriceVariationSource`: band by probability, then direction 50/50, then a value uniform in hundredths within the band limits, using `SimulationProperties.randomFor("current-price")` (research R4).
+- [X] T048 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/SimulatedCurrentPriceProvider.java`, which implements `CurrentPriceProvider`. Per ticker on the executor, it combines (`thenCombine`) the current-price latency with `cache.get(ticker)`, then applies `CurrentPrice` with a variation from `PriceVariationSource`. It joins all results; a ticker without history throws `PriceUnavailableException` (FR-006; research R5, R14). Depends on T045–T047.
+- [X] T049 [US1] `src/main/java/com/challenge/fintual/marketdata/infrastructure/pricing/CachedLastClosePriceProvider.java`, which implements `LastClosePriceProvider`: parallel per ticker over the cache, omitting tickers without history (FR-009). Depends on T045 and T046.
+- [X] T050 [US1] Price use cases in `src/main/java/com/challenge/fintual/marketdata/application/usecases/`: `GetCurrentPricesUseCase` and `GetLastClosePricesUseCase` (`@UseCase`; they reject unknown tickers via `StockCatalogRepository`, then delegate to the providers). Depends on T037 and T038.
+- [X] T051 [US1] Units and catalog use cases in `src/main/java/com/challenge/fintual/marketdata/application/usecases/`: `ReserveUnitsUseCase` (`ALL_OR_NOTHING` or `UP_TO`), `ReturnUnitsUseCase`, `GetStockAvailabilityUseCase`, `FindStocksUseCase` and `ListStocksUseCase`, which returns `StockList` (FR-010; contracts/ports.md). Javadoc on `ReserveUnitsCommand.mode` records the mapping `ALL_OR_NOTHING` = FILL_OR_KILL and `UP_TO` = IMMEDIATE_OR_CANCEL, so Market Data never sees order types. Depends on T037, T038 and T041.
+- [X] T052 [US1] Market Data logging: INFO when the history is generated (ticker count, file path), DEBUG on cache miss and eviction, INFO on each reservation and return (ticker, quantity). Add it in T041, T044, T045 and T051 (research R12).
 
 **Checkpoint**: T019–T031 pass. US1 works on its own (the MVP).
 
