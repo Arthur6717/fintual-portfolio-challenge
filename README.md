@@ -163,6 +163,8 @@ Parallelism lives only inside Market Data:
 
 See the [C4 diagrams](./docs/diagrams/) for the context, container and component views of each context, and the sequence diagrams of a [buy order](./docs/diagrams/mermaid/dynamic-buy-order.md) and a [rebalance](./docs/diagrams/mermaid/dynamic-rebalance.md).
 
+The reasons behind these choices, with the alternatives that were discarded, are in the [Architecture Decision Records](./docs/adr/).
+
 ## Tests
 
 ```bash
