@@ -141,6 +141,7 @@ Current prices change on every request (FR-006), so a rebalance obtains each tic
 - The API lists every investor, both the ones created through the API (FR-001) and the ones seeded at startup (NFR-008), so their ids can be used in the other endpoints.
 - Each item returns the investor id, name, account id and portfolio id. No balances, holdings or prices: the balance and holdings come from the portfolio view (FR-003), and prices are not exposed by this endpoint.
 - The list is ordered by investor name, then by id. With no investors it is empty (200, never 404).
+- Names are compared ignoring letter case and accents, with a language-neutral collation (`java.text.Collator` for `Locale.ROOT`, `PRIMARY` strength): "Álvaro" sorts next to "Alberto", and "ana" next to "Ana". Names that compare equal are ordered by id, compared as the canonical lowercase text the API returns (not `UUID.compareTo`, which compares the ids as signed numbers).
 - Pagination and filters are out of scope (the startup data is small).
 
 
