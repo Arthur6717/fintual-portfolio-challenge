@@ -2283,3 +2283,54 @@ Yes, apply them
 - `specs/002-investor-listing/tasks.md`: T005(b) uses "úrsula"/"Ursula" with a filtered check; T006 gains the filtering step.
 - `specs/002-investor-listing/research.md`: R7 says every listed portfolio id is opened.
 - `specs/002-investor-listing/quickstart.md`: check 5 notes the automated 100 repetitions.
+
+---
+
+<!-- session: 85434bfa-42a8-47da-8f09-794e5f4c6df3 turn: 1 -->
+## 2026-12-27 · Commit the pending changes
+
+### Local commands
+
+- `/clear`: (no output)
+
+### Prompt
+
+````text
+/commit-changes
+````
+
+### Reply (summary)
+
+- Made three commits on `team-abc-task002-investors-listing` (not `develop`):
+  - `a719663 chore`: in `.claude/rules/api.md`, `GET /api/v1/investors` now returns the list inside `{ "investors": [...] }`.
+  - `87ad922 docs`: every spec 002 artifact, the FR-013 sorting rule in `INITIAL_REQUIREMENTS.md`, and `listInvestors` with its schemas in the spec 001 `openapi.yaml`.
+  - `5e3bf27 docs`: the conversation log.
+- Nothing was left uncommitted and nothing was pushed.
+
+---
+
+<!-- session: 85434bfa-42a8-47da-8f09-794e5f4c6df3 turn: 2 -->
+## 2026-12-27 · Implement the 002-investor-listing tasks
+
+### Prompt
+
+````text
+/speckit-implement Implements tasks belongs to 002-investor-listing feature
+````
+
+### Reply (summary)
+
+- Implemented the investor listing (FR-013) and checked off all 21 tasks in `tasks.md`. `./mvnw verify` passes: 573 unit and ArchUnit tests (16 new), 56 Cucumber scenarios (5 new) and 98.02% line coverage.
+- `GET /api/v1/investors` returns `{ "investors": [...] }` with every investor's `investorId`, `name`, `accountId` and `portfolioId`. Names are sorted ignoring case and accents; equal names are sorted by id as text, not with `UUID.compareTo`. The collator is created on each call, and names are never logged.
+- New code: `ListInvestorsPort` and its records, `ListInvestorsUseCase`, `InvestorRepository.findAll()` (a lock-free copy), `InvestorGetController` and `InvestorListResponse`.
+- Docs updated: README, the investors component and context C4 diagrams (Mermaid and draw.io), and `docs/traceability.md`.
+- Against the running app: the OpenAPI document matches the contract, all 7 manual quickstart checks pass, and with no seeding the endpoint returns `{"investors":[]}` (200). Results are under "Notes" in `tasks.md`.
+- There is no `.specify/extensions.yml`, so no hooks ran. Nothing was committed or pushed.
+
+**Files edited**
+
+- `src/test/java/com/challenge/fintual/investors/infrastructure/persistence/InMemoryInvestorRepositoryTest.java`: new; covers `findAll`, including saves and listings running concurrently under a timeout.
+- `src/test/java/com/challenge/fintual/investors/application/usecases/ListInvestorsUseCaseTest.java`: new; covers the mapping, the name order (case and accents) and the id-text tie-break.
+- `src/test/java/com/challenge/fintual/entrypoints/api/investors/InvestorGetControllerTest.java`: new; covers 200, the four fields, `{"investors":[]}` and ignored query parameters.
+- `src/test/resources/features/investors/list_investors.feature`: new; five e2e scenarios for the listing.
+- `src/test/java/com/challenge/fintual/e2e/investors/InvestorListSteps.java`: new; the step definitions of the listing feature.
