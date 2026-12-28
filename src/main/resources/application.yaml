@@ -6,3 +6,52 @@ server:
 spring:
   application:
     name: fintual
+  mvc:
+    apiversion:                     # path versioning (research R1): /api/v1/... resolves to version 1
+      use:
+        path-segment: 1             # segments: api = 0, v1 = 1
+      supported: 1
+
+# OpenAPI docs and Swagger UI (/swagger-ui.html). Technical key, not a business value.
+springdoc:
+  default-produces-media-type: application/json   # responses documented as JSON, errors as application/problem+json
+
+# Business rules and simulation parameters (NFR-009). Invalid values fail at startup
+# (specs/001-portfolio-service-baseline/contracts/configuration.md).
+portfolio:
+  rebalance:
+    tolerance-band: 5.00            # percentage points (FR-007)
+    price-drop-levels:              # % drop vs. last close ("greater than", FR-007)
+      moderate: 7.00
+      severe: 13.00
+      extreme: 20.00
+
+market-data:
+  availability:
+    max-units-per-stock: 100        # units per NASDAQ-100 stock, shared by all investors (FR-010)
+  current-price:
+    latency-ms: { min: 100, max: 1000 }   # simulated external API latency (NFR-003)
+    variation-bands:                # |% variation| vs. last close; direction is random (50% up, 50% down) (FR-006)
+      - { max: 7.00,  probability: 50 }
+      - { max: 13.00, probability: 20 }
+      - { max: 20.00, probability: 10 }
+      - { max: 90.00, probability: 20 }
+  price-history:
+    latency-ms: { min: 100, max: 1000 }   # simulated read latency of the history file (NFR-002)
+    daily-variation-percent: { min: -7.00, max: 7.00 }  # % between consecutive closes, up or down (NFR-002)
+    starting-price: { min: 50.00, max: 500.00 }        # first close of each ticker, drawn with the random seed
+    min-close: 1.00                                    # no generated close is below this
+    cache:
+      capacity: 50                  # tickers (about half of the NASDAQ-100) (NFR-010)
+    # Technical keys (research R2), not business values:
+    file:                           # Spring resource location (file: or classpath:); empty = a new temp file
+    generate: true                  # false = read the file as is (e2e profile only)
+
+simulation:
+  random-seed:                      # empty = new randomness on every start; a number (e.g. 42) makes runs repeatable
+
+seeding:                            # startup data seeding (NFR-008)
+  investors: 10
+  initial-balance: { min: 10000.00, max: 100000.00 }
+  holdings-per-investor: { min: 2, max: 5 }
+  units-per-holding: { min: 1, max: 5 }
