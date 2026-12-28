@@ -70,6 +70,7 @@ docker run --rm -p 8080:8080 fintual-portfolio-srv --simulation.random-seed=42
 | Method and path | What it does | Success |
 |---|---|---|
 | `POST /api/v1/investors` | Creates an investor (name, initial balance), with its account and portfolio; returns the three ids (FR-001–FR-003) | 201 |
+| `GET /api/v1/investors` | Every investor, seeded and created, with its account and portfolio ids, ordered by name, then id (FR-013) | 200 |
 | `POST /api/v1/accounts/{accountId}/deposits` | Deposits money into the account's `GOVT` balance; not idempotent (FR-012) | 201 |
 | `GET /api/v1/portfolios/{portfolioId}` | Holdings (ticker and quantity) and the `GOVT` balance (FR-003) | 200 |
 | `POST /api/v1/portfolios/{portfolioId}/orders` | Buys (`FILL_OR_KILL` or `IMMEDIATE_OR_CANCEL`) or sells whole shares at the current price (FR-004, FR-010) | 201 |
@@ -90,6 +91,7 @@ A short session:
 BASE=http://localhost:8080/api/v1
 INV=$(curl -s -X POST $BASE/investors -H 'Content-Type: application/json' -d '{"name":"Ana","initialBalance":1000.00}')
 ACC=$(echo $INV | jq -r .accountId); PF=$(echo $INV | jq -r .portfolioId)
+curl -s $BASE/investors | jq '.investors[0]'
 
 curl -s -X POST $BASE/accounts/$ACC/deposits -H 'Content-Type: application/json' -d '{"amount":250.50}'
 curl -s -X POST $BASE/portfolios/$PF/orders -H 'Content-Type: application/json' \
@@ -131,7 +133,7 @@ The code is a single Maven module, packaged by **bounded context** (lightweight 
 
 | Context | Owns |
 |---|---|
-| `investors` | Investor creation; orchestrates opening the account and creating the portfolio (FR-001) |
+| `investors` | Investor creation and listing (FR-001, FR-013); orchestrates opening the account and creating the portfolio |
 | `accounts` | One account per investor, its single `GOVT` balance, and deposits (FR-002, FR-004, FR-012) |
 | `portfoliomanagement` | Portfolios, holdings, buy and sell orders, target allocations and the rebalance (FR-003, FR-004, FR-007, FR-011) |
 | `marketdata` | Stock catalog, current prices, last closes, units available and the price history with its LRU cache (FR-006, FR-008–FR-010, NFR-010) |

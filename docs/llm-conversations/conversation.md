@@ -1876,3 +1876,461 @@ Is there any phase that needs to be implemented before executing the "specify co
 - Made 5 commits on `develop` (bfa2f93 … 34468e4); the working tree is clean afterwards and nothing was pushed.
 - The commits cover the API exception handler logging, the rebalance and portfolio view use case logging, their tests, the convergence phase in `tasks.md` and the conversation log.
 - The conversation-log commit also includes edits to `conversation.md` that were already there before the session, not just the two new entries.
+
+---
+
+<!-- session: 9c2833ff-1788-49e7-830e-61ec7342df43 turn: 1 -->
+## 2026-12-27 · Second convergence check
+
+### Local commands
+
+- `/clear`: 
+
+### Prompt
+
+````text
+/speckit-converge
+````
+
+### Reply (summary)
+
+- Ran a second convergence pass on `specs/001-portfolio-service-baseline`. It found no gaps, so `tasks.md` was left unchanged: the outcome is converged.
+- `./mvnw verify` passes (unit, ArchUnit and all Cucumber e2e features), with 97.9% merged JaCoCo line coverage against the 80% gate.
+- Checked FR-001 to FR-012, NFR-001 to NFR-011, SC-001 to SC-010, the 50 acceptance scenarios, the spec's edge cases, plan decisions R1 to R15 and the six constitution principles. No violations.
+- Looked closely at the buy sequence and its funds check, the rebalance rules, the variation band limits and the seeding allocation. Also checked `application.yaml` against the NFR-009 defaults and the startup validation, the DTOs against `contracts/openapi.yaml`, and the T118/T119 logging.
+- Small notes that are not gaps: the Cucumber selector warning (the selector is the one T005 prescribes), the empty `portfoliomanagement/shared/.gitkeep`, and helper additions that back existing requirements.
+- The manual `quickstart.md` checks (T117) were not re-run. Recommended next step: review or a PR from `develop` to `master`. No hooks ran (no `.specify/extensions.yml`).
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 1 -->
+## 2026-12-27 · Preview of FR-013 investor listing
+
+### Local commands
+
+- `/clear`: 
+
+### Prompt
+
+````text
+Add a new requirement FR-013 to INITIAL_REQUIREMENTS.md, show me a preview first:
+FR-013: Investor listing
+- The API lists every investor, both the ones created through the API (FR-001) and the ones seeded at startup (NFR-008), so their ids can be used in the other endpoints.
+- Each item returns the investor id, name, account id and portfolio id. No balances, holdings or prices: those come from the portfolio view (FR-003).
+- The list is ordered by investor name, then by id. With no investors it is empty (200, never 404).
+- Pagination and filters are out of scope (the startup data is small).
+Also update NFR-011 if it needs to mention this endpoint, and keep every other requirement unchanged.
+````
+
+### Reply (summary)
+
+- Showed a preview without writing anything: FR-013 inserted after FR-012, and one bullet added at the end of NFR-011 saying the listing is public and shows every investor's name and ids.
+- Flagged a problem in the wording: prices do not come from the portfolio view. FR-003 and `PortfolioResponse.java` return only holdings and the `GOVT` balance, and the API has no price endpoint.
+- Suggested the fix: "the balance and holdings come from the portfolio view (FR-003), and prices are not exposed by this endpoint", and asked which wording to apply.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 2 -->
+## 2026-12-27 · Apply FR-013 and the NFR-011 note
+
+### Prompt
+
+````text
+Apply it with your fix, and the NFR-011 line too.
+````
+
+### Reply (summary)
+
+- Added FR-013 after FR-012 with the corrected second bullet, and the new last bullet of NFR-011. The diff is 7 added lines and nothing removed.
+- Nothing was committed.
+- Suggested also adding `GET /api/v1/investors` to the resource list in `.claude/rules/api.md`, left to the user.
+
+**Files edited**
+
+- `INITIAL_REQUIREMENTS.md`: new FR-013 (investor listing) and the NFR-011 note about the public listing.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 3 -->
+## 2026-12-27 · Commit the requirement changes
+
+### Local commands
+
+- `! git checkout -b team-abc-task002-investors-listing`: Cambiado a nueva rama 'team-abc-task002-investors-listing'
+
+### Prompt
+
+````text
+/commit-changes
+````
+
+### Reply (summary)
+
+- Made three commits on `team-abc-task002-investors-listing` (not on `develop`): `d354abc` (endpoint added to the API rules), `ec4f664` (FR-013 and the NFR-011 note) and `497a271` (conversation log of the second convergence check).
+- The messages have no `Co-Authored-By` trailer, as the skill asks. The working tree was clean afterwards and nothing was pushed.
+- Reminded that this session was not yet in the conversation log.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 4 -->
+## 2026-12-27 · Specify the investor listing
+
+### Local commands
+
+- `! git push --set-upstream origin team-abc-task002-investors-listing`: remote:  remote: Create a pull request for 'team-abc-task002-investors-listing' on GitHub by visiting:         remote:      https://github.com/Arthur6717/fintual-portfolio-challenge/pull/new/team-abc-task002-investors-listing         remote:  To https://github.com/Arthur6717/fintual-portfolio-challenge.git  * [new branch]      team-abc-task002-investors-listing -&gt; team-abc-task002-investors-listing rama 'team-abc-task002-investors-listing' configurada para rastrear 'origin/team-abc-task002-investors-listing'.
+
+### Prompt
+
+````text
+/speckit-specify Investor listing endpoint (FR-013): GET /api/v1/investors returns every investor (API-created and seeded) with investorId, name, accountId and portfolioId, ordered by name then id, empty list when there are none, no pagination. Lives in the investors bounded context.
+````
+
+### Reply (summary)
+
+- Created `specs/002-investor-listing/spec.md` and its quality checklist, and pointed `.specify/feature.json` to the new folder. No hooks ran (no `.specify/extensions.yml`).
+- The spec has one user story with 8 acceptance scenarios, edge cases, the FR-013 and NFR table, and five success criteria.
+- Checked the code: an investor is saved only after its account and portfolio exist, so a listing never shows missing ids, and names are stored trimmed.
+- One open question remained (FR-013-A): how names that differ only in letter case or accents compare. Offered three options plus a custom answer.
+
+**Files edited**
+
+- `specs/002-investor-listing/spec.md`: new feature spec for the investor listing.
+- `specs/002-investor-listing/checklists/requirements.md`: spec quality checklist, one item pending the clarification.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 5 -->
+## 2026-12-27 · Name collation for the ordering
+
+### Prompt
+
+````text
+Custom: names are compared ignoring letter case and accents with a language-neutral collation (java.text.Collator for Locale.ROOT, PRIMARY strength), so "Álvaro" sorts next to "Alberto" and "ana" next to "Ana"; names that compare equal are ordered by id. Add it to FR-013.
+````
+
+### Reply (summary)
+
+- Added the collation rule to FR-013 in `INITIAL_REQUIREMENTS.md`, and to the spec: Clarifications, scenarios 9 and 10, Edge Cases and Open questions (FR-013-A resolved).
+- Checked the collator with a scratch Java run: the order was `[Alberto, Álvaro, ana, Ana, Beatriz, Bruno, Zoe]`, and "ana"/"Ana" and "Alvaro"/"Álvaro" compare as equal.
+- The checklist passes every item. Nothing committed; next step `/speckit-plan`.
+
+**Files edited**
+
+- `INITIAL_REQUIREMENTS.md`: FR-013 gains the name collation rule.
+- `specs/002-investor-listing/spec.md`: clarification recorded and two new acceptance scenarios.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 6 -->
+## 2026-12-27 · Clarify the spec
+
+### Prompt
+
+````text
+/speckit-clarify
+````
+
+### Reply (summary)
+
+- Asked one question: when names compare equal, should ids be compared as the text the API returns or with Java's `UUID.compareTo`?
+- Explained why it matters: the two orders disagree for about half of all random id pairs, because `UUID.compareTo` compares the ids as signed numbers.
+- Recommended option A (text form), since clients can check it and it equals the unsigned numeric order.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 7 -->
+## 2026-12-27 · Ids compared as text
+
+### Prompt
+
+````text
+A
+````
+
+### Reply (summary)
+
+- Recorded the answer in the spec (Clarifications, scenario 5, the FR-013 row, FR-013-B resolved) and removed the "Id order" assumption.
+- Added it to FR-013 in `INITIAL_REQUIREMENTS.md`, as the constitution requires; flagged this edit for review.
+- Checklist 16/16. Coverage table: everything clear or resolved, except whether the response is a bare list or a wrapper object, deferred to the plan.
+- Noted that the prerequisites script reports the branch as `002-investor-listing` but finds the folder through `.specify/feature.json`.
+
+**Files edited**
+
+- `specs/002-investor-listing/spec.md`: second clarification and the id-text tie-break.
+- `INITIAL_REQUIREMENTS.md`: FR-013 says ids are compared as text, not with `UUID.compareTo`.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 8 -->
+## 2026-12-27 · Plan (first attempt)
+
+### Prompt
+
+````text
+/speckit-plan
+````
+
+### Reply
+
+_(No reply: the turn was interrupted.)_
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 9 -->
+## 2026-12-27 · Interrupted request
+
+### Prompt
+
+````text
+[Request interrupted by user]
+````
+
+### Reply
+
+_(No reply: the turn was interrupted.)_
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 10 -->
+## 2026-12-27 · Plan the investor listing
+
+### Prompt
+
+````text
+/speckit-plan Follow the 001 plan conventions: ListInvestorsQuery + ListInvestorsPort in investors/application/ports/in, a ListInvestorsUseCase with @UseCase, findAll on InvestorRepository (in-memory, O(n) is fine for a listing), and a separate InvestorGetController in entrypoints/api/investors with its own response DTO. Update contracts/openapi.yaml, the README endpoint table and the investors C4 component diagram (Mermaid and draw.io).
+````
+
+### Reply (summary)
+
+- Wrote the plan, research (R1–R8), data model, port contract and quickstart; every constitution gate passes before and after the design.
+- Updated the HTTP contract in place in spec 001's `openapi.yaml` (operation `listInvestors`), so spec 002 keeps no copy.
+- Design: everything in the `investors` context; a new `Collator` per listing (the JDK's `compare` is synchronized); ties broken by `id.toString()`; `findAll` copies the in-memory map without a lock.
+- The e2e checks presence and order, never exact counts, because all scenarios share one application; the empty list is covered by unit and slice tests.
+- Open points: a bare JSON array was chosen over a wrapper object; the README and diagrams are left for delivery phase 5.
+
+**Files edited**
+
+- `specs/002-investor-listing/plan.md`: implementation plan.
+- `specs/002-investor-listing/research.md`: decisions R1–R8.
+- `specs/002-investor-listing/data-model.md`: new records, ordering rule, `findAll` and the response DTO.
+- `specs/002-investor-listing/contracts/ports.md`: new inbound port `ListInvestorsPort`.
+- `specs/002-investor-listing/quickstart.md`: automated and manual checks.
+- `specs/001-portfolio-service-baseline/contracts/openapi.yaml`: `GET /api/v1/investors` and its schema.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 11 -->
+## 2026-12-27 · Wrapper object for the response
+
+### Prompt
+
+````text
+Use the wrapper object { "investors": [...] } instead of the bare array, so pagination or a total can be added later without a new API version. Points 2 and 3 are fine. Stay on the current branch.
+````
+
+### Reply (summary)
+
+- Switched the design to `{ "investors": [...] }` (empty array when there are none), with one DTO `InvestorListResponse` and a nested `InvestorSummaryResponse` record.
+- Updated `openapi.yaml` (new `InvestorListResponse` schema, still parses), research R1, the data model, the plan, the quickstart `jq` commands and the port contract.
+- The constitution check is still PASS. Suggested mentioning the wrapper in `.claude/rules/api.md`, which only the user edits.
+
+**Files edited**
+
+- `specs/001-portfolio-service-baseline/contracts/openapi.yaml`: response refers to the new `InvestorListResponse` schema.
+- `specs/002-investor-listing/research.md`, `data-model.md`, `plan.md`, `quickstart.md`, `contracts/ports.md`: wrapper object instead of a bare array.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 12 -->
+## 2026-12-27 · Generate the tasks
+
+### Prompt
+
+````text
+/speckit-tasks
+````
+
+### Reply (summary)
+
+- Wrote `tasks.md` with 21 tasks: Setup T001 (baseline `./mvnw verify`), no foundational work, US1 T002–T015 (tests first, then code, then test runs) and Polish T016–T021 (README, diagrams, traceability, OpenAPI check, final gate).
+- 10 tasks are marked [P]. The MVP is T001–T015, since US1 is the whole feature.
+- Key test: equal names with ids starting `f`, `8` and `0` must come out `0`, `8`, `f`, which fails if `UUID.compareTo` is used.
+- All tasks follow the required format, with field citations as `data-model.md › Record.field`. Next step `/speckit-analyze`.
+
+**Files edited**
+
+- `specs/002-investor-listing/tasks.md`: task list for the investor listing.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 13 -->
+## 2026-12-27 · First analysis
+
+### Prompt
+
+````text
+/speckit-analyze
+````
+
+### Reply (summary)
+
+- No CRITICAL issues and no constitution violations; one HIGH finding: T012 cited the nested DTO's fields only by record name (C1).
+- MEDIUM: "consistent snapshot" wording vs. the weakly consistent read (I1), the context diagram and the README architecture row would go stale (I2, I3), SC-001 only partly checked (C2), the scenario counts only checked by hand (C3).
+- LOW: 2 repetitions instead of 100 (C4), SC-005 manual only (C5), no trimmed-name check (C6), logging wording (I4), `api.md` silent on the wrapper (I5), traceability without spec 002 criteria (I6).
+- 13 requirements, 21 tasks, 100% with at least one task. Offered concrete edits for the top 5 issues.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 14 -->
+## 2026-12-27 · Proposed fixes for the analysis
+
+### Prompt
+
+````text
+Yes, suggest the concrete edits and show them before applying anything. Cover C1, I1, I2, I3 and C2 as you recommend, plus:
+- C3: T005(a) asserts that all 10 seededInvestors() are listed, without an exact total.
+- C4: loop 100 times in T005(e).
+- C6: create "  Zoe  " in T005(b) and expect "Zoe" in the list.
+- I4: reword to "no INFO line (nothing can be rejected); names never logged".
+- I6: in T019 add a "Spec 002 success criteria" sub-table with prefixed ids (002/SC-001…).
+Skip C5. I'll edit api.md myself for I5.
+````
+
+### Reply (summary)
+
+- Showed before/after diffs for `spec.md`, `research.md` and `tasks.md` without applying them.
+- I2 was folded into T017 and T018 (context diagram, cell `r0` in draw.io) to avoid renumbering tasks.
+- C6: `"  Zoe  "` replaces "Zoe" in T005(b), with a new step that checks the listed name is "Zoe".
+- Asked whether to apply the edits.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 15 -->
+## 2026-12-27 · Apply the analysis fixes
+
+### Prompt
+
+````text
+Yes, apply them
+````
+
+### Reply (summary)
+
+- Applied every approved fix; each matched the existing text exactly, and `tasks.md` still has 21 tasks in the required format.
+- Noted that `.claude/rules/api.md` had changed in the working tree (the user's I5 edit). Only C5 (skipped) and I5 remain. Nothing committed.
+
+**Files edited**
+
+- `specs/002-investor-listing/spec.md`: NFR-003 and NFR-007 wording, reworded SC-001.
+- `specs/002-investor-listing/research.md`: R8 lists the context diagram and the spec 002 success criteria sub-table.
+- `specs/002-investor-listing/tasks.md`: field citations in T004/T012, revised T005 and T006, README row in T016, context diagram in T017/T018, sub-table in T019.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 16 -->
+## 2026-12-27 · Second analysis
+
+### Prompt
+
+````text
+/speckit-analyze
+````
+
+### Reply (summary)
+
+- Confirmed every first-round fix, and I5 resolved by the user's `api.md` edit. No CRITICAL issues.
+- New HIGH finding E1: T005(b) expected the new "ana" and "Ana" to be adjacent, but other features create "Ana" 19 times in the shared e2e application, so the test would fail on some runs.
+- LOW: R7 still said "a listed portfolio" (I1) and quickstart check 5 compares 2 requests (I2); C5 stays acknowledged.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 17 -->
+## 2026-12-27 · Proposed fix for the e2e name check
+
+### Prompt
+
+````text
+Yes, suggest the edits and show them first:
+- E1: in T005(b) use "úrsula" and "Ursula", and don't assert they are adjacent. Instead filter the listing to the names that compare equal to "Ursula" (same Collator rule) and assert that this subset contains both new investors and is ordered by id text. That way other features' data can never break it
+- I1: change R7 as you recommend
+- I2: keep the manual check at 2 requests and note that the 100 repetitions are automated in T005(e)
+````
+
+### Reply (summary)
+
+- Showed the diffs for T005(b) and a new T006 step that filters the listing by the FR-013 collation, for research R7 ("every listed portfolio id") and for quickstart check 5.
+- Spec scenario 10 stays as it is: T003 still covers "ana"/"Ana" in isolation.
+- Asked whether to apply the edits.
+
+---
+
+<!-- session: ed06fdc9-51b3-4346-9c10-44818aa04046 turn: 18 -->
+## 2026-12-27 · Apply the e2e name check fix
+
+### Prompt
+
+````text
+Yes, apply them
+````
+
+### Reply (summary)
+
+- Applied the three edits; `tasks.md` still has 21 tasks, and the only remaining "ana"/"Ana" use is the T003 unit test, as intended.
+- Only C5 (skipped) remains open; next step `/speckit-implement`. Nothing committed.
+
+**Files edited**
+
+- `specs/002-investor-listing/tasks.md`: T005(b) uses "úrsula"/"Ursula" with a filtered check; T006 gains the filtering step.
+- `specs/002-investor-listing/research.md`: R7 says every listed portfolio id is opened.
+- `specs/002-investor-listing/quickstart.md`: check 5 notes the automated 100 repetitions.
+
+---
+
+<!-- session: 85434bfa-42a8-47da-8f09-794e5f4c6df3 turn: 1 -->
+## 2026-12-27 · Commit the pending changes
+
+### Local commands
+
+- `/clear`: (no output)
+
+### Prompt
+
+````text
+/commit-changes
+````
+
+### Reply (summary)
+
+- Made three commits on `team-abc-task002-investors-listing` (not `develop`):
+  - `a719663 chore`: in `.claude/rules/api.md`, `GET /api/v1/investors` now returns the list inside `{ "investors": [...] }`.
+  - `87ad922 docs`: every spec 002 artifact, the FR-013 sorting rule in `INITIAL_REQUIREMENTS.md`, and `listInvestors` with its schemas in the spec 001 `openapi.yaml`.
+  - `5e3bf27 docs`: the conversation log.
+- Nothing was left uncommitted and nothing was pushed.
+
+---
+
+<!-- session: 85434bfa-42a8-47da-8f09-794e5f4c6df3 turn: 2 -->
+## 2026-12-27 · Implement the 002-investor-listing tasks
+
+### Prompt
+
+````text
+/speckit-implement Implements tasks belongs to 002-investor-listing feature
+````
+
+### Reply (summary)
+
+- Implemented the investor listing (FR-013) and checked off all 21 tasks in `tasks.md`. `./mvnw verify` passes: 573 unit and ArchUnit tests (16 new), 56 Cucumber scenarios (5 new) and 98.02% line coverage.
+- `GET /api/v1/investors` returns `{ "investors": [...] }` with every investor's `investorId`, `name`, `accountId` and `portfolioId`. Names are sorted ignoring case and accents; equal names are sorted by id as text, not with `UUID.compareTo`. The collator is created on each call, and names are never logged.
+- New code: `ListInvestorsPort` and its records, `ListInvestorsUseCase`, `InvestorRepository.findAll()` (a lock-free copy), `InvestorGetController` and `InvestorListResponse`.
+- Docs updated: README, the investors component and context C4 diagrams (Mermaid and draw.io), and `docs/traceability.md`.
+- Against the running app: the OpenAPI document matches the contract, all 7 manual quickstart checks pass, and with no seeding the endpoint returns `{"investors":[]}` (200). Results are under "Notes" in `tasks.md`.
+- There is no `.specify/extensions.yml`, so no hooks ran. Nothing was committed or pushed.
+
+**Files edited**
+
+- `src/test/java/com/challenge/fintual/investors/infrastructure/persistence/InMemoryInvestorRepositoryTest.java`: new; covers `findAll`, including saves and listings running concurrently under a timeout.
+- `src/test/java/com/challenge/fintual/investors/application/usecases/ListInvestorsUseCaseTest.java`: new; covers the mapping, the name order (case and accents) and the id-text tie-break.
+- `src/test/java/com/challenge/fintual/entrypoints/api/investors/InvestorGetControllerTest.java`: new; covers 200, the four fields, `{"investors":[]}` and ignored query parameters.
+- `src/test/resources/features/investors/list_investors.feature`: new; five e2e scenarios for the listing.
+- `src/test/java/com/challenge/fintual/e2e/investors/InvestorListSteps.java`: new; the step definitions of the listing feature.
