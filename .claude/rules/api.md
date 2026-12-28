@@ -14,7 +14,7 @@ paths:
 
 - Plural nouns, nested under their owner:
   - `POST /api/v1/investors` (201): name and initial balance; returns the investor, account and portfolio ids.
-  - `GET /api/v1/investors` (200): every investor (API-created and seeded), each with its id, name, account id and portfolio id, ordered by name then id; an empty list when there are none. No pagination.
+  - `GET /api/v1/investors` (200): every investor (API-created and seeded), each with its id, name, account id and portfolio id, ordered by name then id; wrapped as `{ "investors": [...] }`, with an empty list when there are none. No pagination.
   - `GET /api/v1/portfolios/{id}`: the holdings (ticker and quantity) and the `GOVT` balance.
   - `POST /api/v1/portfolios/{id}/orders` (201): `side`: `BUY` | `SELL`; for buys, `type`: `FILL_OR_KILL` | `IMMEDIATE_OR_CANCEL`.
   - `PUT /api/v1/portfolios/{id}/allocation` (200): replaces the whole allocation.
