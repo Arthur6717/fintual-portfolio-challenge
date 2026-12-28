@@ -39,7 +39,7 @@ description: "Task list for the Investor Listing (FR-013)"
 
 **Purpose**: confirm that the branch starts green, so any later failure comes from this feature.
 
-- [ ] T001 Run `./mvnw verify` on `team-abc-task002-investors-listing` before any change and record the result (tests, ArchUnit, Cucumber and JaCoCo line coverage) in `specs/002-investor-listing/tasks.md`, under "Notes" at the end of this file.
+- [X] T001 Run `./mvnw verify` on `team-abc-task002-investors-listing` before any change and record the result (tests, ArchUnit, Cucumber and JaCoCo line coverage) in `specs/002-investor-listing/tasks.md`, under "Notes" at the end of this file.
 
 ---
 
@@ -57,12 +57,12 @@ No foundational work. The investors context, its `InMemoryInvestorRepository`, t
 
 ### Tests for User Story 1 (write first, they must fail)
 
-- [ ] T002 [P] [US1] `src/test/java/com/challenge/fintual/investors/infrastructure/persistence/InMemoryInvestorRepositoryTest.java` (plain JUnit) covers `data-model.md › InvestorRepository.findAll`:
+- [X] T002 [P] [US1] `src/test/java/com/challenge/fintual/investors/infrastructure/persistence/InMemoryInvestorRepositoryTest.java` (plain JUnit) covers `data-model.md › InvestorRepository.findAll`:
   - empty repository → empty list;
   - every saved investor returned exactly once;
   - the returned list can't be modified, and later saves don't change it;
   - a concurrency case: several threads save new investors while others call `findAll` repeatedly, using an `ExecutorService` and a latch. Every listed investor has all four fields and no id appears twice. A final `findAll` returns every saved investor. The test ends within a timeout (research R4).
-- [ ] T003 [P] [US1] `src/test/java/com/challenge/fintual/investors/application/usecases/ListInvestorsUseCaseTest.java` (JUnit + Mockito, with `InvestorRepository` mocked) covers:
+- [X] T003 [P] [US1] `src/test/java/com/challenge/fintual/investors/application/usecases/ListInvestorsUseCaseTest.java` (JUnit + Mockito, with `InvestorRepository` mocked) covers:
   - mapping: each `Investor` becomes an `InvestorSummary` with the same four values (`data-model.md › InvestorSummary.investorId`, `.name`, `.accountId`, `.portfolioId`);
   - "Carla", "Ana", "Bruno" → Ana, Bruno, Carla, whatever order the repository returns (spec scenario 4);
   - "Zoe", "Álvaro", "Alberto", "Beatriz" → Alberto, Álvaro, Beatriz, Zoe (scenario 9);
@@ -70,13 +70,13 @@ No foundational work. The investors context, its `InMemoryInvestorRepository`, t
   - equal names with ids starting `f…`, `8…` and `0…` → `0…`, `8…`, `f…`. `UUID.compareTo` would give `8…`, `f…`, `0…`, so this fails if the tie-break uses it (`data-model.md › Ordering rule`, research R3);
   - no investors → `InvestorList` with an empty list (`data-model.md › InvestorList.investors`, scenario 6);
   - two calls give equal results, and the repository is only read (scenario 7).
-- [ ] T004 [P] [US1] `src/test/java/com/challenge/fintual/entrypoints/api/investors/InvestorGetControllerTest.java` (`@WebMvcTest(controllers = InvestorGetController.class)`, with `ListInvestorsPort` mocked by `@MockitoBean`, following `InvestorPostControllerTest`). `GET /api/v1/investors` covers:
+- [X] T004 [P] [US1] `src/test/java/com/challenge/fintual/entrypoints/api/investors/InvestorGetControllerTest.java` (`@WebMvcTest(controllers = InvestorGetController.class)`, with `ListInvestorsPort` mocked by `@MockitoBean`, following `InvestorPostControllerTest`). `GET /api/v1/investors` covers:
   - `200` with `application/json`;
   - `$.investors` holds the port's items in the port's order;
   - each item has exactly `investorId`, `name`, `accountId` and `portfolioId` (`data-model.md › InvestorListResponse.investors`, `InvestorListResponse.InvestorSummaryResponse.investorId`, `.name`, `.accountId`, `.portfolioId`; scenario 8);
   - an empty port result → exactly `{"investors":[]}` (SC-004);
   - `?page=2&name=Ana` gives the same body, and the port receives `new ListInvestorsQuery()` (spec, Edge Cases; research R6).
-- [ ] T005 [P] [US1] `src/test/resources/features/investors/list_investors.feature`, with a feature description citing FR-013 and NFR-008, has these scenarios:
+- [X] T005 [P] [US1] `src/test/resources/features/investors/list_investors.feature`, with a feature description citing FR-013 and NFR-008, has these scenarios:
   - (a) `StartupDataSeeder.seededInvestors()` holds 10 investors, and every one of them is listed with the investor, account and portfolio ids it was seeded with. This proves the seeded count without asserting the listing's total (scenario 1, SC-001);
   - (b) investors created as "  Zoe  ", "Álvaro", "Alberto", "úrsula" and "Ursula" (balance "0.00") are each listed once, with the ids their creation returned. "  Zoe  " is listed with the name "Zoe". "Alberto" is before "Álvaro", and "Álvaro" is before "Zoe". The listing, filtered to the names that compare equal to "Ursula" under the FR-013 collation, contains both new investors and is ordered by `investorId` text. The check never relies on the two being adjacent, so investors created by other features can't break it (scenarios 3, 9, 10; Edge Cases, names with surrounding spaces);
   - (c) the whole list follows the FR-013 order (scenario 4, SC-002);
@@ -84,7 +84,7 @@ No foundational work. The investors context, its `InMemoryInvestorRepository`, t
   - (e) 100 listings in a row are identical (scenario 7, SC-003).
 
   Never assert an exact total: the e2e application is shared by every scenario (research R7).
-- [ ] T006 [US1] `src/test/java/com/challenge/fintual/e2e/investors/InvestorListSteps.java`: the step definitions of T005, using `ApiClient`, `KnownInvestors` and `StartupDataSeeder.seededInvestors()`. Reuse the existing creation, portfolio view and status steps from `InvestorSteps`, `PortfolioSteps` and `CommonSteps`.
+- [X] T006 [US1] `src/test/java/com/challenge/fintual/e2e/investors/InvestorListSteps.java`: the step definitions of T005, using `ApiClient`, `KnownInvestors` and `StartupDataSeeder.seededInvestors()`. Reuse the existing creation, portfolio view and status steps from `InvestorSteps`, `PortfolioSteps` and `CommonSteps`.
   - The "whole list is in order" step checks each neighbouring pair with its own `Collator.getInstance(Locale.ROOT)` at `PRIMARY` strength, with equal names broken by `investorId` text (`data-model.md › Ordering rule`).
   - A step checks the listed name of an investor known by the name it was created with (e.g. `"  Zoe  "` is listed as `"Zoe"`).
   - A step filters the listing to the items whose name compares equal to a given name, using the same `Collator.getInstance(Locale.ROOT)` at `PRIMARY` strength. It checks that the filtered list contains the given scenario investors (looked up in `KnownInvestors`) and is ordered by `investorId` text.
@@ -92,16 +92,16 @@ No foundational work. The investors context, its `InMemoryInvestorRepository`, t
 
 ### Implementation for User Story 1
 
-- [ ] T007 [P] [US1] Create the inbound records in `src/main/java/com/challenge/fintual/investors/application/ports/in/`:
+- [X] T007 [P] [US1] Create the inbound records in `src/main/java/com/challenge/fintual/investors/application/ports/in/`:
   - `ListInvestorsQuery.java`: an empty record, like `ListStocksQuery`;
   - `InvestorSummary.java`: every field required with `Objects.requireNonNull` (`data-model.md › InvestorSummary.investorId`, `.name`, `.accountId`, `.portfolioId`);
   - `InvestorList.java`: `investors = List.copyOf(investors)`, like `StockList` (`data-model.md › InvestorList.investors`).
 
   Add Javadoc `@param`s citing FR-013.
-- [ ] T008 [US1] `src/main/java/com/challenge/fintual/investors/application/ports/in/ListInvestorsPort.java`: `InvestorList listInvestors(ListInvestorsQuery query)`. Its Javadoc covers FR-013 (seeded and created alike, the order rule, empty when none) and that it is a read that never changes state ([contracts/ports.md](./contracts/ports.md)). Depends on T007.
-- [ ] T009 [P] [US1] Add `List<Investor> findAll()` to `src/main/java/com/challenge/fintual/investors/application/ports/out/InvestorRepository.java`, with Javadoc for its contract: every investor once, no order, never `null` (`data-model.md › InvestorRepository.findAll`).
-- [ ] T010 [US1] Implement `findAll()` in `src/main/java/com/challenge/fintual/investors/infrastructure/persistence/InMemoryInvestorRepository.java` as `List.copyOf(investors.values())`. The Javadoc explains why no lock is needed: the iteration is weakly consistent, investors are immutable and saved only once complete, and none is ever removed (research R4; NFR-001, NFR-003). Depends on T009. T002 passes.
-- [ ] T011 [US1] `src/main/java/com/challenge/fintual/investors/application/usecases/ListInvestorsUseCase.java`, annotated `@UseCase` and implementing `ListInvestorsPort`:
+- [X] T008 [US1] `src/main/java/com/challenge/fintual/investors/application/ports/in/ListInvestorsPort.java`: `InvestorList listInvestors(ListInvestorsQuery query)`. Its Javadoc covers FR-013 (seeded and created alike, the order rule, empty when none) and that it is a read that never changes state ([contracts/ports.md](./contracts/ports.md)). Depends on T007.
+- [X] T009 [P] [US1] Add `List<Investor> findAll()` to `src/main/java/com/challenge/fintual/investors/application/ports/out/InvestorRepository.java`, with Javadoc for its contract: every investor once, no order, never `null` (`data-model.md › InvestorRepository.findAll`).
+- [X] T010 [US1] Implement `findAll()` in `src/main/java/com/challenge/fintual/investors/infrastructure/persistence/InMemoryInvestorRepository.java` as `List.copyOf(investors.values())`. The Javadoc explains why no lock is needed: the iteration is weakly consistent, investors are immutable and saved only once complete, and none is ever removed (research R4; NFR-001, NFR-003). Depends on T009. T002 passes.
+- [X] T011 [US1] `src/main/java/com/challenge/fintual/investors/application/usecases/ListInvestorsUseCase.java`, annotated `@UseCase` and implementing `ListInvestorsPort`:
   - reads `findAll()`;
   - builds a new `Collator.getInstance(Locale.ROOT)` with `setStrength(Collator.PRIMARY)` on each call, never in a field;
   - sorts with `Comparator.comparing(Investor::name, collator).thenComparing(investor -> investor.id().toString())`;
@@ -109,21 +109,21 @@ No foundational work. The investors context, its `InMemoryInvestorRepository`, t
   - logs one DEBUG line with the count only.
 
   The Javadoc cites FR-013, NFR-003 and NFR-007, and explains the per-call collator and the id-text tie-break (research R2, R3, R6). Depends on T008 and T009. T003 passes.
-- [ ] T012 [P] [US1] `src/main/java/com/challenge/fintual/entrypoints/api/investors/dto/InvestorListResponse.java`:
+- [X] T012 [P] [US1] `src/main/java/com/challenge/fintual/entrypoints/api/investors/dto/InvestorListResponse.java`:
   - the record `InvestorListResponse(List<InvestorSummaryResponse> investors)` with `static from(InvestorList)`, keeping the order;
   - a nested record `InvestorSummaryResponse(investorId, name, accountId, portfolioId)` with `static from(InvestorSummary)`, like `PortfolioResponse.HoldingResponse` (`data-model.md › InvestorListResponse.InvestorSummaryResponse.investorId`, `.name`, `.accountId`, `.portfolioId`);
   - `@ArraySchema`/`@Schema(requiredMode = REQUIRED)` with examples on every field, matching the `InvestorListResponse` and `InvestorSummaryResponse` schemas in the 001 `openapi.yaml` (`data-model.md › InvestorListResponse.investors`).
 
   Depends on T007.
-- [ ] T013 [US1] `src/main/java/com/challenge/fintual/entrypoints/api/investors/InvestorGetController.java`:
+- [X] T013 [US1] `src/main/java/com/challenge/fintual/entrypoints/api/investors/InvestorGetController.java`:
   - annotated `@RestController` and `@Tag(name = "Investors")`, with `ListInvestorsPort` injected by constructor;
   - `@GetMapping(path = "/api/{version}/investors", version = "1")`;
   - `@Operation(operationId = "listInvestors", summary = "List every investor with its account and portfolio ids (FR-013)")` and only `@ApiResponse(responseCode = "200")`;
   - returns `InvestorListResponse.from(listInvestors.listInvestors(new ListInvestorsQuery()))`.
 
   The Javadoc cites FR-013 and says the read never changes state. Depends on T008 and T012. T004 passes.
-- [ ] T014 [US1] Run `./mvnw test`: T002–T004 pass and `ArchitectureTest` stays green without new rules, which confirms the naming, `ports/in`-only entrypoints and the absence of cycles for the new classes (research R7). Fix the production code, never the rules.
-- [ ] T015 [US1] Run `./mvnw verify -Dit.test=CucumberIT`: `list_investors.feature` (T005, T006) passes together with every existing feature. Depends on T006, T010, T011 and T013.
+- [X] T014 [US1] Run `./mvnw test`: T002–T004 pass and `ArchitectureTest` stays green without new rules, which confirms the naming, `ports/in`-only entrypoints and the absence of cycles for the new classes (research R7). Fix the production code, never the rules.
+- [X] T015 [US1] Run `./mvnw verify -Dit.test=CucumberIT`: `list_investors.feature` (T005, T006) passes together with every existing feature. Depends on T006, T010, T011 and T013.
 
 **Checkpoint**: US1 is complete and independently testable. The listing works end to end and every spec scenario is covered by a test.
 
@@ -133,18 +133,18 @@ No foundational work. The investors context, its `InMemoryInvestorRepository`, t
 
 **Purpose**: documentation and the final gate (constitution, "Spec-Driven Workflow and Quality Gates"; research R8).
 
-- [ ] T016 [P] `README.md`, section "API":
+- [X] T016 [P] `README.md`, section "API":
   - in the endpoint table, add `GET /api/v1/investors` (every investor, seeded and created, with its account and portfolio ids, ordered by name, then id; FR-013; 200) right after the `POST /api/v1/investors` row;
   - in the short `curl` session, add a line `curl -s $BASE/investors | jq '.investors[0]'`;
   - in the "Architecture" table, change the `investors` row to "Investor creation and listing (FR-001, FR-013); orchestrates opening the account and creating the portfolio".
-- [ ] T017 [P] `docs/diagrams/mermaid/c4-3-components-investors.md`:
+- [X] T017 [P] `docs/diagrams/mermaid/c4-3-components-investors.md`:
   - add `InvestorGetController` as a `Component_Ext` (`GET /api/v1/investors (200)`, the list with the three ids);
   - add `ListInvestorsUseCase` inside the boundary (implements `ListInvestorsPort`, sorts by name with the FR-013 collation, then id);
   - add `Rel(ctrlGet, list, "listInvestors(ListInvestorsQuery)", "ListInvestorsPort")` and `Rel(list, repo, "findAll", "InvestorRepository")`;
   - update the intro sentence ("only created" → created and listed) and the repository's description;
   - in `docs/diagrams/mermaid/c4-1-context.md`, change the relation text to "Creates and lists investors, deposits, places orders, sets allocations, reads portfolios and rebalance reports".
-- [ ] T018 `docs/diagrams/drawio/c4-3-components-investors.drawio`: the same elements and relations as T017, styled and placed like the existing `e_ctrl`/`e_uc`/`r*` cells, with new ids (e.g. `e_ctrl_get`, `e_list_uc`, `r8`, `r9`). Keep the XML valid and the page readable without overlapping cells. Also update the `r0` relation text in `docs/diagrams/drawio/c4-1-context.drawio` to match the Mermaid context diagram. Depends on T017.
-- [ ] T019 [P] `docs/traceability.md`:
+- [X] T018 `docs/diagrams/drawio/c4-3-components-investors.drawio`: the same elements and relations as T017, styled and placed like the existing `e_ctrl`/`e_uc`/`r*` cells, with new ids (e.g. `e_ctrl_get`, `e_list_uc`, `r8`, `r9`). Keep the XML valid and the page readable without overlapping cells. Also update the `r0` relation text in `docs/diagrams/drawio/c4-1-context.drawio` to match the Mermaid context diagram. Depends on T017.
+- [X] T019 [P] `docs/traceability.md`:
   - add an `FR-013` row: `ListInvestorsUseCaseTest`, `InMemoryInvestorRepositoryTest`, `InvestorGetControllerTest`, and `investors/list_investors.feature`;
   - add `InMemoryInvestorRepositoryTest` to the `NFR-001` row and, for concurrent creations, to the `NFR-003` row;
   - after the existing "Success criteria" table, add a "Spec 002 success criteria" sub-table, with criteria from [`specs/002-investor-listing/spec.md`](../specs/002-investor-listing/spec.md):
@@ -153,8 +153,8 @@ No foundational work. The investors context, its `InMemoryInvestorRepository`, t
     - `002/SC-003`: `ListInvestorsUseCaseTest`, `list_investors.feature` (e);
     - `002/SC-004`: `ListInvestorsUseCaseTest`, `InvestorGetControllerTest`;
     - `002/SC-005`: manual quickstart check 7.
-- [ ] T020 Check that the runtime OpenAPI document (`/v3/api-docs`, from `./mvnw spring-boot:run`) matches the contract: operation `listInvestors` under `GET /api/v1/investors`, a `200` body of `InvestorListResponse` with required `investors`, and `InvestorSummaryResponse` items with four required fields, as in `specs/001-portfolio-service-baseline/contracts/openapi.yaml`. Fix the annotations of T012/T013 if they differ, not the contract.
-- [ ] T021 Final gate: run `./mvnw verify`. It must pass with merged JaCoCo line coverage of at least 80%. Then run the manual checks 1–7 and the empty-list check in `specs/002-investor-listing/quickstart.md`, and record the results under "Notes" in this file. Depends on every task above.
+- [X] T020 Check that the runtime OpenAPI document (`/v3/api-docs`, from `./mvnw spring-boot:run`) matches the contract: operation `listInvestors` under `GET /api/v1/investors`, a `200` body of `InvestorListResponse` with required `investors`, and `InvestorSummaryResponse` items with four required fields, as in `specs/001-portfolio-service-baseline/contracts/openapi.yaml`. Fix the annotations of T012/T013 if they differ, not the contract.
+- [X] T021 Final gate: run `./mvnw verify`. It must pass with merged JaCoCo line coverage of at least 80%. Then run the manual checks 1–7 and the empty-list check in `specs/002-investor-listing/quickstart.md`, and record the results under "Notes" in this file. Depends on every task above.
 
 ---
 
@@ -226,3 +226,19 @@ US1 is the whole feature, so the MVP is the feature. Phase 4 adds the documentat
 - [P] tasks touch different files and have no dependency on an incomplete task.
 - T001 and T021 record their `./mvnw verify` results here.
 - Commits are made by the user (constitution). A reasonable split follows `/commit-changes`: tests, the investors application layer, the infrastructure layer, the entrypoints, then the docs.
+
+### Results (2026-12-27)
+
+- **T001, baseline** (`./mvnw verify` before any change): passed. 557 unit and ArchUnit tests, 1 `FintualApplicationStarterIT`, 51 Cucumber scenarios; merged JaCoCo line coverage 97.91% (1594/1628).
+- **T014/T015**: the new unit and slice tests pass (`InMemoryInvestorRepositoryTest` 5, `ListInvestorsUseCaseTest` 7, `InvestorGetControllerTest` 4). `ArchitectureTest` passes with no new rules. `list_investors.feature` (5 scenarios) passes together with every existing feature.
+- **T020**: the runtime `/v3/api-docs` matches the contract. `GET /api/v1/investors` has `operationId` `listInvestors`, tag `Investors` and only a `200` response, with a body of `InvestorListResponse` (required `investors`, array of `InvestorSummaryResponse`). `InvestorSummaryResponse` has `investorId`, `name`, `accountId` and `portfolioId`, all required. No annotation changes were needed.
+- **T021, final gate** (`./mvnw verify`): passed. 573 unit and ArchUnit tests, 1 `FintualApplicationStarterIT`, 56 Cucumber scenarios; merged JaCoCo line coverage 98.02% (1630/1663).
+- **T021, manual quickstart checks** (`./mvnw spring-boot:run`, default configuration):
+  1. 10 investors right after startup.
+  2. Keys: `["investors"]`, then `["accountId","investorId","name","portfolioId"]`.
+  3. The first listed portfolio opens (200), with the account id the listing gave.
+  4. After creating "Zoe", "Álvaro", "Alberto" and "ana": 14 names, in the order Alberto, Álvaro, ana, Seeded investor 1, 10, 2–9, Zoe.
+  5. Two listings in a row: no difference.
+  6. `?page=2&name=Ana`: 14 items, the same as without parameters.
+  7. 0.0014 s.
+  - Empty list (`--seeding.investors=0`): `{"investors":[]}` with status 200.
